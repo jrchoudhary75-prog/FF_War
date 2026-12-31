@@ -4,7 +4,6 @@ if (!uid) {
   window.location.href = "index.html";
 }
 
-// 1. Page khulte hi turant Cache se Name aur Balance dikhayein
 document.addEventListener("DOMContentLoaded", () => {
   const cachedName = localStorage.getItem("FF_WAR_NAME");
   const cachedStats = localStorage.getItem("FF_WAR_STATS");
@@ -12,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (cachedStats) document.getElementById("pStats").innerText = cachedStats;
 });
 
-// 2. Background mein Firebase aur FF Nickname sync karein
 window.onload = async function() {
   try {
     const res = await fetch(`${FIREBASE_URL}/Users/${uid}.json`);
@@ -25,7 +23,7 @@ window.onload = async function() {
     }
 
     const totalBal = Number(user.Deposited !== undefined ? user.Deposited : (user.Wallet || 0)) + Number(user.Winning || 0);
-    let freshName = user.Name || "PLAYER";
+    const freshName = user.Name || "PLAYER";
     const freshStats = `LVL ${user.Level || 1} • ₹${totalBal}`;
 
     document.getElementById("pName").innerText = freshName;
@@ -33,11 +31,6 @@ window.onload = async function() {
 
     localStorage.setItem("FF_WAR_NAME", freshName);
     localStorage.setItem("FF_WAR_STATS", freshStats);
-
-    // Agar login ke waqt API slow thi aur user ne manually profile edit nahi ki hai, toh background mein sync karein
-    if (user.AutoNameSynced === false && user.ManualName !== true) {
-      backgroundSyncFFNickname(uid);
-    }
 
     if (user.Inbox) {
       const messages = Object.values(user.Inbox);
@@ -48,30 +41,6 @@ window.onload = async function() {
     }
   } catch (err) {}
 };
-
-async function backgroundSyncFFNickname(playerUid) {
-  try {
-    if (typeof FF_INFO_API === "undefined" || FF_INFO_API.includes("YOUR_RENDER_APP_NAME")) return;
-
-    const apiRes = await fetch(FF_INFO_API + playerUid);
-    const data = await apiRes.json();
-    const nick = data?.basicInfo?.nickname || data?.nickname || data?.accountInfo?.nickname || data?.data?.nickname;
-
-    if (nick) {
-      document.getElementById("pName").innerText = nick;
-      localStorage.setItem("FF_WAR_NAME", nick);
-
-      await fetch(`${FIREBASE_URL}/Users/${playerUid}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          Name: nick,
-          AutoNameSynced: true
-        })
-      });
-    }
-  } catch (e) {}
-}
 
 function openPage(pageUrl, loaderText = "LOADING...") {
   navigateTo(pageUrl, loaderText);

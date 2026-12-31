@@ -1,6 +1,3 @@
-let fetchTimeout = null;
-let fetchedFromApi = false;
-
 window.onload = function() {
   setTimeout(() => {
     const savedUid = localStorage.getItem("FF_WAR_UID");
@@ -13,66 +10,6 @@ window.onload = function() {
     }
   }, 3000);
 };
-
-function onUidTyping() {
-  const uidVal = document.getElementById("pUid").value.trim();
-  const nameInput = document.getElementById("pName");
-  const msg = document.getElementById("statusMsg");
-
-  fetchedFromApi = false;
-  clearTimeout(fetchTimeout);
-
-  if (uidVal.length >= 8 && uidVal.length <= 12) {
-    nameInput.placeholder = "Fetching FF Name...";
-    fetchTimeout = setTimeout(() => {
-      fetchFreeFireNickname(uidVal);
-    }, 600);
-  } else {
-    nameInput.placeholder = "FF Nickname (Auto-Fetches)";
-    msg.innerText = "";
-  }
-}
-
-async function fetchFreeFireNickname(ffUid) {
-  const nameInput = document.getElementById("pName");
-  const msg = document.getElementById("statusMsg");
-
-  try {
-    // 1. Pehle Firebase check karein ki kya yeh purana player hai
-    const fbRes = await fetch(`${FIREBASE_URL}/Users/${ffUid}.json`);
-    const fbUser = await fbRes.json();
-    if (fbUser && fbUser.Name) {
-      nameInput.value = fbUser.Name;
-      fetchedFromApi = true;
-      msg.style.color = "#00ff88";
-      msg.innerText = "✅ Account found! Apna 6-digit PIN dalein.";
-      return;
-    }
-
-    // 2. Naya player hai toh apni Render SyncInfo API se nickname layein
-    if (typeof FF_INFO_API !== "undefined" && !FF_INFO_API.includes("YOUR_RENDER_APP_NAME")) {
-      const apiRes = await fetch(FF_INFO_API + ffUid);
-      const data = await apiRes.json();
-
-      // SyncInfo response ke alag-alag possible structures check karein
-      const nick = data?.basicInfo?.nickname || data?.nickname || data?.accountInfo?.nickname || data?.data?.nickname;
-      if (nick) {
-        nameInput.value = nick;
-        fetchedFromApi = true;
-        msg.style.color = "#00ff88";
-        msg.innerText = `✅ FF Nickname Found: ${nick}`;
-        return;
-      }
-    }
-
-    nameInput.placeholder = "Enter Your Name (Auto-syncs later)";
-    msg.innerText = "";
-  } catch (e) {
-    // API slow ho toh user bina ruke khud naam type kar sakta hai
-    nameInput.placeholder = "Enter Your Name (Auto-syncs later)";
-    msg.innerText = "";
-  }
-}
 
 async function handleAuth() {
   const name = document.getElementById("pName").value.trim();
@@ -107,8 +44,6 @@ async function handleAuth() {
         Name: name,
         UID: uid,
         Password: pin,
-        AutoNameSynced: fetchedFromApi,
-        ManualName: false,
         Deposited: 0,
         Winning: 0,
         Wallet: 0,
@@ -157,7 +92,7 @@ async function handleAuth() {
     }
   } catch (error) {
     msg.style.color = "#ff4d6d";
-    msg.innerText = "Connection Error! Firebase URL check karein.";
+    msg.innerText = "Connection Error! Internet check karein.";
     btn.disabled = false;
     btn.innerText = "CONTINUE TO LOBBY";
   }
