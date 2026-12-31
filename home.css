@@ -28,7 +28,6 @@ body {
   border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Full Screen Mode active hone par body poori screen legi */
 body:fullscreen, html:fullscreen body {
   max-width: 100vw;
   max-height: 100vh;
@@ -44,7 +43,6 @@ body:fullscreen, html:fullscreen body {
   background-repeat: no-repeat;
 }
 
-/* 100% Invisible Tap Zone (Koi border, box, ya background flash nahi dikhega) */
 .tap-zone {
   position: absolute;
   background: transparent !important;
@@ -59,7 +57,7 @@ body:fullscreen, html:fullscreen body {
   transform: scale(0.96);
 }
 
-/* 1. Top-Left Profile Text (Thoda upar shift kiya gaya hai) */
+/* Top-Left Profile Text */
 .profile-info {
   position: absolute;
   top: 1.4%;
@@ -93,7 +91,7 @@ body:fullscreen, html:fullscreen body {
   text-shadow: 0 0 6px rgba(255, 215, 0, 0.7);
 }
 
-/* 2. Top-Right Mail & Settings (Exact Coordinates + Red Dot Upar-Right) */
+/* Top-Right Mail & Settings */
 .btn-mail {
   top: 1.4%;
   right: 16.5%;
@@ -121,23 +119,23 @@ body:fullscreen, html:fullscreen body {
   height: 5.8%;
 }
 
-/* 3. Match Status Row */
+/* Match Status Row */
 .btn-upcoming  { top: 47.2%; left: 3.2%;  width: 30%; height: 9.2%; }
 .btn-ongoing   { top: 47.2%; left: 35%;   width: 30%; height: 9.2%; }
 .btn-completed { top: 47.2%; right: 3.2%; width: 30%; height: 9.2%; }
 
-/* 4. Paid & Free Match Cards */
+/* Paid & Free Match Cards */
 .btn-paid { top: 58.2%; left: 3.2%;  width: 45.5%; height: 13.8%; }
 .btn-free { top: 58.2%; right: 3.2%; width: 45.5%; height: 13.8%; }
 
-/* 5. Live Stream */
+/* Live Stream */
 .btn-live { top: 73.5%; left: 3.2%; width: 93.6%; height: 6.2%; }
 
-/* 6. Tournaments & Leaderboard */
+/* Tournaments & Leaderboard */
 .btn-tournaments { top: 81.2%; left: 3.2%;  width: 45.5%; height: 7.8%; }
 .btn-leaderboard { top: 81.2%; right: 3.2%; width: 45.5%; height: 7.8%; }
 
-/* 7. Bottom Navigation */
+/* Bottom Navigation */
 .nav-home    { bottom: 1.2%; left: 2%;    width: 18.5%; height: 6.5%; }
 .nav-trophy  { bottom: 1.2%; left: 21.2%; width: 18.5%; height: 6.5%; }
 .nav-video   { bottom: 1.2%; left: 40.8%; width: 18.5%; height: 6.5%; }

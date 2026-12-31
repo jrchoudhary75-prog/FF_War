@@ -14,44 +14,42 @@
     <div style="width: 60px;"></div>
   </div>
 
-  <!-- 2 Tabs: Inbox vs Claim Prize -->
+  <!-- 2 Tabs: Inbox vs Payout Setup -->
   <div class="tab-bar">
     <button class="tab-btn active-tab" id="tabInbox" onclick="switchMailTab('inbox')">📩 INBOX MAILS</button>
-    <button class="tab-btn" id="tabClaim" onclick="switchMailTab('claim')">🏆 CLAIM PRIZE</button>
+    <button class="tab-btn" id="tabClaim" onclick="switchMailTab('claim')">📲 PAYOUT SETUP</button>
   </div>
 
   <!-- TAB 1: INBOX -->
   <div class="content-box" id="inboxSection">
-    <div class="loader" id="mailLoader">Loading mails from Firestore...</div>
+    <div class="loader" id="mailLoader">Loading mails...</div>
     <div id="mailList"></div>
   </div>
 
-  <!-- TAB 2: WINNER CHOICE (REDEEM CODE vs UPI SCANNER) -->
+  <!-- TAB 2: ONE-TIME PAYOUT SETUP (Redeem Code vs UPI) -->
   <div class="content-box" id="claimSection" style="display: none;">
     <div class="scanner-card">
-      <h3>🏆 SELECT PRIZE METHOD</h3>
-      <p>Jeete hue tournament ka naam dalein aur chunein ki aapko prize kis roop mein chahiye:</p>
+      <h3>🏆 PRIZE PAYOUT SETTINGS</h3>
+      <p>Sirf ek baar apni pasand save karein. Withdraw request verify hone par aapko isi mode se payment milegi.</p>
 
-      <input type="text" id="matchNameInput" placeholder="Jeete hue Match ka Naam (e.g. Bermuda #1)">
-
-      <!-- Option Selection Buttons -->
       <div class="choice-grid">
         <button class="choice-btn active-choice" id="btnChooseRedeem" onclick="selectPrizeType('REDEEM')">🎁 REDEEM CODE</button>
-        <button class="choice-btn" id="btnChooseUpi" onclick="selectPrizeType('UPI')">📲 UPI (SCANNER)</button>
+        <button class="choice-btn" id="btnChooseUpi" onclick="selectPrizeType('UPI')">📲 UPI / SCANNER</button>
       </div>
 
-      <!-- Option A: Redeem Code Info -->
+      <!-- Option A: Redeem Code -->
       <div id="redeemOptionBox" class="option-panel">
-        <p class="hint-text">Submit karte hi hamara Python Bot aapko Google Play Redeem Code seedha aapke Inbox mein bhej dega.</p>
-        <button class="btn-upload" id="submitRedeemBtn" onclick="submitPrizeClaim()">CLAIM REDEEM CODE</button>
+        <p class="hint-text">Withdraw request approve hone par aapko seedha Inbox mein Google Play Redeem Code bhej diya jayega.</p>
+        <button class="btn-upload" onclick="savePayoutSettings()">SAVE REDEEM CODE MODE</button>
       </div>
 
-      <!-- Option B: UPI Scanner Upload Box -->
+      <!-- Option B: UPI ID + Scanner Upload -->
       <div id="upiOptionBox" class="option-panel" style="display: none;">
-        <label class="file-label">Apna UPI QR Scanner Upload Karein:</label>
+        <input type="text" id="userUpiId" placeholder="Apni UPI ID dalein (e.g. name@ybl)">
+        <label class="file-label">Ya Apna UPI QR Scanner Upload Karein:</label>
         <input type="file" id="qrFileInput" accept="image/*" onchange="previewUserQr(event)">
         <img id="qrPreviewImg" class="qr-preview">
-        <button class="btn-upload" id="submitUpiBtn" onclick="submitPrizeClaim()">UPLOAD SCANNER & CLAIM</button>
+        <button class="btn-upload" id="saveUpiBtn" onclick="savePayoutSettings()">SAVE UPI DETAILS</button>
       </div>
 
       <div class="status-msg" id="claimStatus"></div>

@@ -15,7 +15,7 @@
   </div>
 
   <div class="container">
-    <!-- 1. EDIT NAME & UID CARD -->
+    <!-- 1. EDIT NAME & UID -->
     <div class="card">
       <div class="card-title">👤 PLAYER PROFILE</div>
       <div class="input-row">
@@ -42,21 +42,26 @@
       </div>
     </div>
 
-    <!-- 3. DEPOSIT AMOUNT VIA SCANNER -->
+    <!-- 3. WITHDRAW WINNINGS (Firestore mein request jayegi) -->
+    <div class="card withdraw-card">
+      <div class="card-title">💸 WITHDRAW WINNINGS</div>
+      <p class="sub-text">Jeete hue paise nikalne ke liye amount dalein. Request verify hone par aapke UPI ya Redeem Code par bhej diya jayega.</p>
+      <input type="number" id="withdrawAmount" placeholder="Enter Withdraw Amount (₹)">
+      <button class="btn-withdraw" id="withdrawBtn" onclick="submitWithdraw()">REQUEST WITHDRAW</button>
+      <div class="msg-text" id="withdrawMsg"></div>
+    </div>
+
+    <!-- 4. DEPOSIT VIA SCANNER (Clean QR Box, bina kisi extra text ke) -->
     <div class="card deposit-card">
-      <div class="card-title">📲 DEPOSIT MONEY (UPI SCANNER)</div>
-      <p class="sub-text">Neeche diye gaye scanner par payment karein aur UTR submit karein.</p>
+      <div class="card-title">📲 DEPOSIT MONEY</div>
+      <p class="sub-text">Neeche diye gaye scanner par payment karein aur 12-digit UTR number submit karein.</p>
 
       <div class="qr-box">
-        <img src="admin_qr.png" alt="Admin UPI Scanner" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';">
-        <div id="qrFallback" style="display:none; color:#000; font-weight:800; padding:15px;">
-          admin_qr.png folder mein dalein<br><small>UPI: yourname@upi</small>
-        </div>
+        <img src="admin_qr.png" alt="Payment Scanner">
       </div>
 
-      <input type="number" id="depAmount" placeholder="Amount Paid (₹) e.g. 50">
-      <input type="number" id="depUtr" placeholder="12-Digit UTR / Transaction ID">
-      <button class="btn-deposit" id="depBtn" onclick="submitDeposit()">SUBMIT DEPOSIT REQUEST</button>
+      <input type="number" id="depUtr" placeholder="Enter 12-Digit UTR Number">
+      <button class="btn-deposit" id="depBtn" onclick="submitDeposit()">SUBMIT UTR</button>
       <div class="msg-text" id="depMsg"></div>
     </div>
   </div>

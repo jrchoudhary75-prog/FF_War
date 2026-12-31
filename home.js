@@ -15,8 +15,9 @@ window.onload = async function() {
       return;
     }
 
+    const totalBal = Number(user.Deposited || user.Wallet || 0) + Number(user.Winning || 0);
     document.getElementById("pName").innerText = user.Name || "PLAYER";
-    document.getElementById("pStats").innerText = `LVL ${user.Level || 1} • ₹${user.Wallet || 0}`;
+    document.getElementById("pStats").innerText = `LVL ${user.Level || 1} • ₹${totalBal}`;
 
     if (user.Inbox) {
       const messages = Object.values(user.Inbox);
@@ -35,7 +36,11 @@ function openPage(pageUrl) {
 }
 
 function openLiveStream() {
-  alert("Live Stream match start hone par shuru hogi!");
+  if (typeof LIVE_STREAM_URL !== "undefined" && LIVE_STREAM_URL.startsWith("http")) {
+    window.open(LIVE_STREAM_URL, "_blank");
+  } else {
+    alert("Live Stream match start hone par shuru hogi!");
+  }
 }
 
 function openSettingsModal() {
@@ -49,7 +54,7 @@ function closeSettingsModal() {
 function toggleFullScreen() {
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen().catch(() => {
-      alert("Aapke browser mein Full Screen supported nahi hai.");
+      alert("Full Screen mode available nahi hai.");
     });
   } else {
     if (document.exitFullscreen) {

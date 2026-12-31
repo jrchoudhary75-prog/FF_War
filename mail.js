@@ -1,10 +1,11 @@
 const uid = localStorage.getItem("FF_WAR_UID");
 if (!uid) window.location.href = "index.html";
 
-let selectedPrizeMethod = "REDEEM"; // Default Redeem Code
+let selectedPrizeMethod = "REDEEM";
 let compressedQrData = "";
 
 window.onload = async function() {
+  await loadUserPayoutPrefs();
   await loadFirestoreMails();
 };
 
@@ -24,6 +25,23 @@ function selectPrizeType(method) {
   document.getElementById("redeemOptionBox").style.display = method === "REDEEM" ? "block" : "none";
   document.getElementById("upiOptionBox").style.display = method === "UPI" ? "block" : "none";
   document.getElementById("claimStatus").innerText = "";
+}
+
+async function loadUserPayoutPrefs() {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/Users/${uid}.json`);
+    const u = await res.json();
+    if (u) {
+      if (u.PayoutMode) selectPrizeType(u.PayoutMode);
+      if (u.UpiId) document.getElementById("userUpiId").value = u.UpiId;
+      if (u.SavedQR) {
+        compressedQrData = u.SavedQR;
+        const prev = document.getElementById("qrPreviewImg");
+        prev.src = compressedQrData;
+        prev.style.display = "block";
+      }
+    }
+  } catch (e) {}
 }
 
 async function loadFirestoreMails() {
@@ -74,7 +92,7 @@ async function createWelcomeMailInFirestore() {
     body: JSON.stringify({
       fields: {
         title: { stringValue: "Welcome to FF War!" },
-        text: { stringValue: "Yahan aapko jeete hue Redeem Codes aur tournament updates milenge. Prize claim karne ke liye 'Claim Prize' tab use karein." },
+        text: { stringValue: "Apna prize payout mode (Redeem Code ya UPI) 'Payout Setup' tab mein ek baar save kar lein. Withdraw karne par aapko isi mode se payment milegi." },
         time: { stringValue: new Date().toLocaleDateString() }
       }
     })
@@ -109,64 +127,50 @@ function previewUserQr(event) {
   reader.readAsDataURL(file);
 }
 
-async function submitPrizeClaim() {
-  const matchName = document.getElementById("matchNameInput").value.trim();
+async function savePayoutSettings() {
   const statusEl = document.getElementById("claimStatus");
+  const upiIdVal = document.getElementById("userUpiId").value.trim();
 
-  if (!matchName) {
+  if (selectedPrizeMethod === "UPI" && !upiIdVal && !compressedQrData) {
     statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Please jeete hue Match ka naam dalein!";
-    return;
-  }
-
-  if (selectedPrizeMethod === "UPI" && !compressedQrData) {
-    statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Please apna UPI QR Scanner upload karein!";
+    statusEl.innerText = "Please apni UPI ID dalein ya QR Scanner upload karein!";
     return;
   }
 
   statusEl.style.color = "#ffd700";
-  statusEl.innerText = "Submitting claim...";
+  statusEl.innerText = "Saving...";
 
   try {
-    if (selectedPrizeMethod === "REDEEM") {
-      // Realtime DB PrizeClaims mein bhejein taaki Python Bot turant Redeem Code bhej de
-      const claimId = `claim_${uid}_${Date.now()}`;
-      await fetch(`${FIREBASE_URL}/PrizeClaims/${claimId}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          uid: uid,
-          matchName: matchName,
-          type: "REDEEM_CODE",
-          status: "PENDING",
-          time: new Date().toLocaleString()
-        })
-      });
-      statusEl.style.color = "#00ff88";
-      statusEl.innerText = "✅ Redeem Code Claim Submitted! Jald hi Inbox mein code aa jayega.";
-    } else {
-      // Firestore prize_claims mein UPI Scanner bhejein
-      await fetch(`${FIRESTORE_URL}/prize_claims`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fields: {
-            uid: { stringValue: String(uid) },
-            matchName: { stringValue: matchName },
-            qrImage: { stringValue: compressedQrData },
-            status: { stringValue: "PENDING" },
-            time: { stringValue: new Date().toLocaleString() }
-          }
-        })
-      });
-      statusEl.style.color = "#00ff88";
-      statusEl.innerText = "✅ UPI Scanner Uploaded! Python Bot jald hi payment karega.";
-    }
+    const updatePayload = {
+      PayoutMode: selectedPrizeMethod,
+      UpiId: selectedPrizeMethod === "UPI" ? upiIdVal : "",
+      SavedQR: selectedPrizeMethod === "UPI" ? compressedQrData : ""
+    };
 
-    document.getElementById("matchNameInput").value = "";
+    await fetch(`${FIREBASE_URL}/Users/${uid}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updatePayload)
+    });
+
+    // Firestore mein bhi user ki UPI / Payout details save karein
+    await fetch(`${FIRESTORE_URL}/users/${uid}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: {
+          uid: { stringValue: String(uid) },
+          payoutMode: { stringValue: selectedPrizeMethod },
+          upiId: { stringValue: upiIdVal },
+          savedQR: { stringValue: selectedPrizeMethod === "UPI" ? compressedQrData : "" }
+        }
+      })
+    });
+
+    statusEl.style.color = "#00ff88";
+    statusEl.innerText = "✅ Payout Details Saved Successfully!";
   } catch (err) {
     statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Error! Database rules check karein.";
+    statusEl.innerText = "Error saving settings!";
   }
 }
