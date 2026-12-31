@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - Profile & Wallet</title>
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="back-btn" onclick="window.location.href='home.html'">← LOBBY</button>
+    <div class="page-title">PROFILE & WALLET</div>
+    <button class="mail-shortcut" onclick="window.location.href='mail.html'">📩 MAIL</button>
+  </div>
+
+  <div class="container">
+    <!-- 1. EDIT NAME & UID CARD -->
+    <div class="card">
+      <div class="card-title">👤 PLAYER PROFILE</div>
+      <div class="input-row">
+        <label>Player Name</label>
+        <input type="text" id="editName" placeholder="Enter Player Name">
+      </div>
+      <div class="input-row">
+        <label>Free Fire UID</label>
+        <input type="number" id="editUid" placeholder="Enter Free Fire UID">
+      </div>
+      <button class="btn-save" id="saveProfileBtn" onclick="updateProfile()">UPDATE PROFILE</button>
+      <div class="msg-text" id="profileMsg"></div>
+    </div>
+
+    <!-- 2. WINNING & DEPOSITED BALANCE -->
+    <div class="balance-grid">
+      <div class="bal-box deposited">
+        <span>DEPOSITED AMOUNT</span>
+        <strong id="depBalance">₹0</strong>
+      </div>
+      <div class="bal-box winning">
+        <span>WINNING AMOUNT</span>
+        <strong id="winBalance">₹0</strong>
+      </div>
+    </div>
+
+    <!-- 3. DEPOSIT AMOUNT VIA SCANNER -->
+    <div class="card deposit-card">
+      <div class="card-title">📲 DEPOSIT MONEY (UPI SCANNER)</div>
+      <p class="sub-text">Neeche diye gaye scanner par payment karein aur UTR submit karein.</p>
+
+      <div class="qr-box">
+        <img src="admin_qr.png" alt="Admin UPI Scanner" onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';">
+        <div id="qrFallback" style="display:none; color:#000; font-weight:800; padding:15px;">
+          admin_qr.png folder mein dalein<br><small>UPI: yourname@upi</small>
+        </div>
+      </div>
+
+      <input type="number" id="depAmount" placeholder="Amount Paid (₹) e.g. 50">
+      <input type="number" id="depUtr" placeholder="12-Digit UTR / Transaction ID">
+      <button class="btn-deposit" id="depBtn" onclick="submitDeposit()">SUBMIT DEPOSIT REQUEST</button>
+      <div class="msg-text" id="depMsg"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

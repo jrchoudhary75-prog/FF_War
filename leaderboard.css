@@ -1,0 +1,137 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  user-select: none;
+}
+
+html {
+  background-color: #030108;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+body {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 932px;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: radial-gradient(circle at top, #240e47, #080312 80%);
+  color: #fff;
+  box-shadow: 0 0 40px rgba(160, 40, 255, 0.35);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: rgba(15, 8, 32, 0.95);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.page-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffd700;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+
+.lb-banner {
+  margin: 14px 16px 6px;
+  padding: 12px;
+  text-align: center;
+  background: linear-gradient(90deg, rgba(255, 140, 0, 0.2), rgba(180, 0, 255, 0.2));
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe066;
+}
+
+.lb-list {
+  padding: 10px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loader {
+  text-align: center;
+  color: #b8a8d8;
+  margin-top: 40px;
+}
+
+.rank-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(22, 12, 46, 0.9);
+  border: 1px solid rgba(180, 0, 255, 0.35);
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.rank-card.top-1 {
+  border-color: #ffd700;
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.18), rgba(22, 12, 46, 0.95));
+}
+
+.rank-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 13px;
+  color: #ffd700;
+}
+
+.p-name {
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.p-uid {
+  font-size: 11px;
+  color: #a598c4;
+}
+
+.p-score {
+  font-weight: 800;
+  font-size: 14px;
+  color: #00ff88;
+}

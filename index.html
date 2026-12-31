@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - Login</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- 3 Second Splash Screen -->
+  <div id="splashScreen"></div>
+
+  <!-- Login / Auto-Signup Screen -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-title">FF WAR</div>
+      <div class="login-sub">Enter details to Login or Create Account</div>
+
+      <div class="input-group">
+        <input type="text" id="pName" placeholder="Enter Player Name" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <input type="number" id="pUid" placeholder="Enter Free Fire UID" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <input type="password" id="pPin" maxlength="6" placeholder="Create or Enter 4-Digit PIN" inputmode="numeric">
+      </div>
+
+      <button class="btn-submit" id="loginBtn" onclick="handleAuth()">CONTINUE TO LOBBY</button>
+      <div id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

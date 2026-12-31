@@ -1,0 +1,144 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+html {
+  background-color: #030108;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+body {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 932px;
+  position: relative;
+  overflow: hidden;
+  background-color: #090414;
+  box-shadow: 0 0 40px rgba(160, 40, 255, 0.35);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lobby-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-image: url('homebg.png');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Sirf Click / Tap par Glow Effect (Koi Hover Effect Nahi) */
+.tap-zone {
+  position: absolute;
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.tap-zone:active, .tap-zone.clicked {
+  transform: scale(0.94);
+  background: rgba(255, 200, 0, 0.25) !important;
+  border-color: #ffd700 !important;
+  box-shadow: 0 0 22px rgba(255, 195, 0, 0.9) !important;
+}
+
+/* 1. Top-Left Profile Text */
+.profile-info {
+  position: absolute;
+  top: 2.3%;
+  left: 17.2%;
+  width: 40%;
+  height: 6.2%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 6px;
+  pointer-events: none;
+}
+
+.player-name {
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(180, 0, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-stats {
+  color: #ffd700;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 3px;
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.7);
+}
+
+/* 2. Top-Right Mail & Settings */
+.btn-mail {
+  top: 2.2%;
+  right: 17.5%;
+  width: 11.5%;
+  height: 5.8%;
+  border-radius: 10px;
+}
+
+.mail-badge {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  width: 10px;
+  height: 10px;
+  background: #ff2a5f;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ff2a5f;
+  display: none;
+}
+
+.btn-settings {
+  top: 2.2%;
+  right: 3.5%;
+  width: 11.5%;
+  height: 5.8%;
+  border-radius: 50%;
+}
+
+/* 3. Match Status Row */
+.btn-upcoming  { top: 47.2%; left: 3.2%;  width: 30%; height: 9.2%; }
+.btn-ongoing   { top: 47.2%; left: 35%;   width: 30%; height: 9.2%; }
+.btn-completed { top: 47.2%; right: 3.2%; width: 30%; height: 9.2%; }
+
+/* 4. Paid & Free Match Cards */
+.btn-paid { top: 58.2%; left: 3.2%;  width: 45.5%; height: 13.8%; }
+.btn-free { top: 58.2%; right: 3.2%; width: 45.5%; height: 13.8%; }
+
+/* 5. Live Stream */
+.btn-live { top: 73.5%; left: 3.2%; width: 93.6%; height: 6.2%; }
+
+/* 6. Tournaments & Leaderboard */
+.btn-tournaments { top: 81.2%; left: 3.2%;  width: 45.5%; height: 7.8%; }
+.btn-leaderboard { top: 81.2%; right: 3.2%; width: 45.5%; height: 7.8%; }
+
+/* 7. Bottom Navigation */
+.nav-home    { bottom: 1.2%; left: 2%;    width: 18.5%; height: 6.5%; }
+.nav-trophy  { bottom: 1.2%; left: 21.2%; width: 18.5%; height: 6.5%; }
+.nav-video   { bottom: 1.2%; left: 40.8%; width: 18.5%; height: 6.5%; }
+.nav-wallet  { bottom: 1.2%; left: 60.2%; width: 18.5%; height: 6.5%; }
+.nav-profile { bottom: 1.2%; right: 2%;   width: 18.5%; height: 6.5%; }

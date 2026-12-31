@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - Lobby</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+  <div class="lobby-container">
+    <!-- Top-Left Profile Display -->
+    <div class="profile-info">
+      <div class="player-name" id="pName">LOADING...</div>
+      <div class="player-stats" id="pStats">LVL 1 • ₹0</div>
+    </div>
+
+    <!-- Top-Right Mail & Logout/Settings -->
+    <button class="tap-zone btn-mail" onclick="openPage('mail.html', this)">
+      <span class="mail-badge" id="mailDot"></span>
+    </button>
+    <button class="tap-zone btn-settings" onclick="logoutUser(this)" title="Logout"></button>
+
+    <!-- Status Tabs (Upcoming, Ongoing, Completed) -->
+    <button class="tap-zone btn-upcoming" onclick="openPage('matches.html?filter=upcoming', this)"></button>
+    <button class="tap-zone btn-ongoing" onclick="openPage('matches.html?filter=ongoing', this)"></button>
+    <button class="tap-zone btn-completed" onclick="openPage('matches.html?filter=completed', this)"></button>
+
+    <!-- Main Highlight Cards: PAID MATCH & FREE MATCH -->
+    <button class="tap-zone btn-paid" onclick="openPage('matches.html?type=paid', this)"></button>
+    <button class="tap-zone btn-free" onclick="openPage('matches.html?type=free', this)"></button>
+
+    <!-- Watch Live Stream -->
+    <button class="tap-zone btn-live" onclick="openLiveStream(this)"></button>
+
+    <!-- Tournaments & Leaderboard -->
+    <button class="tap-zone btn-tournaments" onclick="openPage('matches.html?type=all', this)"></button>
+    <button class="tap-zone btn-leaderboard" onclick="openPage('leaderboard.html', this)"></button>
+
+    <!-- Bottom Navigation Bar -->
+    <button class="tap-zone nav-home" onclick="openPage('home.html', this)"></button>
+    <button class="tap-zone nav-trophy" onclick="openPage('matches.html?type=all', this)"></button>
+    <button class="tap-zone nav-video" onclick="openLiveStream(this)"></button>
+    <button class="tap-zone nav-wallet" onclick="openPage('profile.html', this)"></button>
+    <button class="tap-zone nav-profile" onclick="openPage('profile.html', this)"></button>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

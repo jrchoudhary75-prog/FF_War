@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - Tournaments</title>
+  <link rel="stylesheet" href="matches.css">
+</head>
+<body>
+
+  <!-- Top Header -->
+  <div class="top-bar">
+    <button class="back-btn" onclick="window.location.href='home.html'">← LOBBY</button>
+    <div class="page-title">TOURNAMENTS</div>
+    <div class="wallet-pill" onclick="window.location.href='wallet_mail.html?tab=wallet'" id="topWallet">₹0</div>
+  </div>
+
+  <!-- Free vs Paid Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active-free" id="tabFree" onclick="switchTab('free')">FREE MATCHES</button>
+    <button class="tab-btn" id="tabPaid" onclick="switchTab('paid')">PAID MATCHES</button>
+  </div>
+
+  <!-- Match List Container -->
+  <div class="match-list" id="matchList">
+    <div class="loader">Loading matches...</div>
+  </div>
+
+  <!-- Rewarded Ad Simulation Modal (Free Match ke liye) -->
+  <div class="modal-overlay" id="adModal">
+    <div class="modal-box">
+      <div class="ad-badge">SPONSORED AD</div>
+      <h3>Watch Ad to Join Free Match</h3>
+      <p>Ad khatam hone tak rukhein, aapki entry apne aap confirm ho jayegi.</p>
+      <div class="ad-timer" id="adTimer">5s</div>
+      <button class="btn-claim-ad" id="claimAdBtn" disabled onclick="completeFreeJoin()">PLEASE WAIT...</button>
+    </div>
+  </div>
+
+  <!-- Room ID & Password Popup Modal -->
+  <div class="modal-overlay" id="roomModal">
+    <div class="modal-box">
+      <h3>CUSTOM ROOM DETAILS</h3>
+      <p class="room-note">Match start hone se 15 min pehle ID/Pass yahan update hota hai.</p>
+      <div class="room-box">
+        <div><span>Room ID:</span> <strong id="dispRoomId">Not Released</strong></div>
+        <div><span>Password:</span> <strong id="dispRoomPass">Not Released</strong></div>
+      </div>
+      <button class="btn-close-modal" onclick="closeRoomModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="matches.js"></script>
+</body>
+</html>
