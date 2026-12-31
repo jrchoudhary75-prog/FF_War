@@ -15,16 +15,16 @@
   <div id="loginScreen">
     <div class="login-card">
       <div class="login-title">FF WAR</div>
-      <div class="login-sub">Enter details to Login or Create Account</div>
+      <div class="login-sub">Enter Free Fire UID to Auto-Fetch Nickname</div>
 
       <div class="input-group">
-        <input type="text" id="pName" placeholder="Enter Player Name" autocomplete="off">
+        <input type="number" id="pUid" placeholder="Enter Free Fire UID" autocomplete="off" oninput="onUidTyping()">
       </div>
       <div class="input-group">
-        <input type="number" id="pUid" placeholder="Enter Free Fire UID" autocomplete="off">
+        <input type="text" id="pName" placeholder="FF Nickname (Auto-Fetches)" autocomplete="off">
       </div>
       <div class="input-group">
-        <input type="password" id="pPin" maxlength="6" placeholder="Create or Enter 4-Digit PIN" inputmode="numeric">
+        <input type="password" id="pPin" maxlength="6" placeholder="Create or Enter 6-Digit PIN" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
       </div>
 
       <button class="btn-submit" id="loginBtn" onclick="handleAuth()">CONTINUE TO LOBBY</button>

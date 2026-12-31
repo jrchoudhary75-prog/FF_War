@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FF War - In-App Mail</title>
+  <link rel="stylesheet" href="ui_helper.css">
   <link rel="stylesheet" href="mail.css">
 </head>
 <body>
 
   <div class="top-bar">
-    <button class="back-btn" onclick="window.location.href='home.html'">← LOBBY</button>
+    <button class="back-btn" onclick="navigateTo('home.html', 'OPENING LOBBY...')">← LOBBY</button>
     <div class="page-title">IN-APP MAIL</div>
     <div style="width: 60px;"></div>
   </div>
@@ -51,12 +52,11 @@
         <img id="qrPreviewImg" class="qr-preview">
         <button class="btn-upload" id="saveUpiBtn" onclick="savePayoutSettings()">SAVE UPI DETAILS</button>
       </div>
-
-      <div class="status-msg" id="claimStatus"></div>
     </div>
   </div>
 
   <script src="config.js"></script>
+  <script src="ui_helper.js"></script>
   <script src="mail.js"></script>
 </body>
 </html>

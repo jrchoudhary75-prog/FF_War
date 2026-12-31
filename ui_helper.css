@@ -1,0 +1,116 @@
+/* In-App Page Loader Overlay */
+#appLoaderOverlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(8, 3, 18, 0.88);
+  backdrop-filter: blur(6px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.cyber-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(180, 0, 255, 0.25);
+  border-top: 4px solid #ffd700;
+  border-right: 4px solid #b829ff;
+  border-radius: 50%;
+  animation: spinLoader 0.75s linear infinite;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.5);
+}
+
+@keyframes spinLoader {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loader-label {
+  margin-top: 12px;
+  color: #ffd700;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* Custom In-App Popup Modal (Replaces Browser Alert & Confirm) */
+#appPopupOverlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10000;
+}
+
+.app-popup-box {
+  width: 100%;
+  max-width: 320px;
+  background: linear-gradient(160deg, #1b0e38, #0e0620);
+  border: 1.5px solid #b829ff;
+  border-radius: 16px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 0 28px rgba(184, 41, 255, 0.45);
+  animation: popIn 0.18s ease-out;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.app-popup-title {
+  color: #ffd700;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.app-popup-msg {
+  color: #e0d6f5;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.app-popup-btns {
+  display: flex;
+  gap: 10px;
+}
+
+.popup-btn {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.popup-btn-ok {
+  background: linear-gradient(90deg, #ff6a00, #ffb700);
+  color: #000;
+}
+
+.popup-btn-cancel {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ccc;
+}

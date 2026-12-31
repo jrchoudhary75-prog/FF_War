@@ -5,8 +5,10 @@ let selectedPrizeMethod = "REDEEM";
 let compressedQrData = "";
 
 window.onload = async function() {
+  showLoader("LOADING INBOX...");
   await loadUserPayoutPrefs();
   await loadFirestoreMails();
+  hideLoader();
 };
 
 function switchMailTab(tab) {
@@ -24,7 +26,6 @@ function selectPrizeType(method) {
 
   document.getElementById("redeemOptionBox").style.display = method === "REDEEM" ? "block" : "none";
   document.getElementById("upiOptionBox").style.display = method === "UPI" ? "block" : "none";
-  document.getElementById("claimStatus").innerText = "";
 }
 
 async function loadUserPayoutPrefs() {
@@ -81,7 +82,7 @@ async function loadFirestoreMails() {
       `;
     });
   } catch (err) {
-    loader.innerText = "Firestore database enable karein (Firebase Console > Firestore > Test Mode).";
+    loader.innerText = "Mails load karne mein error aaya. Internet connection check karein.";
   }
 }
 
@@ -128,17 +129,14 @@ function previewUserQr(event) {
 }
 
 async function savePayoutSettings() {
-  const statusEl = document.getElementById("claimStatus");
   const upiIdVal = document.getElementById("userUpiId").value.trim();
 
   if (selectedPrizeMethod === "UPI" && !upiIdVal && !compressedQrData) {
-    statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Please apni UPI ID dalein ya QR Scanner upload karein!";
+    await showAppAlert("Please apni UPI ID dalein ya QR Scanner upload karein!", "MISSING DETAILS");
     return;
   }
 
-  statusEl.style.color = "#ffd700";
-  statusEl.innerText = "Saving...";
+  showLoader("SAVING SETTINGS...");
 
   try {
     const updatePayload = {
@@ -153,7 +151,6 @@ async function savePayoutSettings() {
       body: JSON.stringify(updatePayload)
     });
 
-    // Firestore mein bhi user ki UPI / Payout details save karein
     await fetch(`${FIRESTORE_URL}/users/${uid}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -167,10 +164,10 @@ async function savePayoutSettings() {
       })
     });
 
-    statusEl.style.color = "#00ff88";
-    statusEl.innerText = "✅ Payout Details Saved Successfully!";
+    hideLoader();
+    await showAppAlert("Aapki payout details successfully save ho gayi hain!", "SAVED");
   } catch (err) {
-    statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Error saving settings!";
+    hideLoader();
+    await showAppAlert("Settings save karne mein error aaya!", "ERROR");
   }
 }

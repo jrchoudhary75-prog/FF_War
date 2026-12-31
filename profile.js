@@ -4,7 +4,9 @@ if (!uid) window.location.href = "index.html";
 let currentUser = {};
 
 window.onload = async function() {
+  showLoader("LOADING PROFILE...");
   await loadProfile();
+  hideLoader();
 };
 
 async function loadProfile() {
@@ -30,22 +32,21 @@ async function loadProfile() {
 async function updateProfile() {
   const newName = document.getElementById("editName").value.trim();
   const newUid = document.getElementById("editUid").value.trim();
-  const msg = document.getElementById("profileMsg");
-  const btn = document.getElementById("saveProfileBtn");
 
   if (!newName || !newUid) {
-    msg.style.color = "#ff4d6d";
-    msg.innerText = "Name aur UID khali nahi chhod sakte!";
+    await showAppAlert("Name aur UID khali nahi chhod sakte!", "MISSING DETAILS");
     return;
   }
 
-  btn.disabled = true;
-  btn.innerText = "SAVING...";
+  showLoader("UPDATING PROFILE...");
 
   try {
     if (newUid !== uid) {
       currentUser.Name = newName;
       currentUser.UID = newUid;
+      currentUser.ManualName = true;
+      currentUser.AutoNameSynced = true;
+
       await fetch(`${FIREBASE_URL}/Users/${newUid}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -58,45 +59,47 @@ async function updateProfile() {
       await fetch(`${FIREBASE_URL}/Users/${uid}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ Name: newName, UID: newUid })
+        body: JSON.stringify({
+          Name: newName,
+          UID: newUid,
+          ManualName: true,
+          AutoNameSynced: true
+        })
       });
     }
 
-    msg.style.color = "#00ff88";
-    msg.innerText = "✅ Profile Updated!";
-  } catch (e) {
-    msg.style.color = "#ff4d6d";
-    msg.innerText = "Update failed!";
-  }
+    // Lobby Cache mein bhi turant naya naam update karein
+    localStorage.setItem("FF_WAR_NAME", newName);
 
-  btn.disabled = false;
-  btn.innerText = "UPDATE PROFILE";
+    hideLoader();
+    await showAppAlert("Aapki profile successfully update ho gayi hai!", "PROFILE UPDATED");
+  } catch (e) {
+    hideLoader();
+    await showAppAlert("Profile update karne mein error aaya!", "ERROR");
+  }
 }
 
-// Withdraw Request Seedha Firestore Mein Jayegi
+
 async function submitWithdraw() {
   const amount = Number(document.getElementById("withdrawAmount").value.trim());
-  const msg = document.getElementById("withdrawMsg");
-  const btn = document.getElementById("withdrawBtn");
   const currentWin = Number(currentUser.Winning || 0);
 
   if (!amount || amount < 10) {
-    msg.style.color = "#ff4d6d";
-    msg.innerText = "Minimum ₹10 withdraw kar sakte hain!";
+    await showAppAlert("Minimum ₹10 withdraw kar sakte hain!", "INVALID AMOUNT");
     return;
   }
 
   if (amount > currentWin) {
-    msg.style.color = "#ff4d6d";
-    msg.innerText = `Aapke Winning Wallet mein sirf ₹${currentWin} hain!`;
+    await showAppAlert(`Aapke Winning Wallet mein sirf ₹${currentWin} hain!`, "INSUFFICIENT WINNINGS");
     return;
   }
 
-  btn.disabled = true;
-  btn.innerText = "SUBMITTING...";
+  const ok = await showAppConfirm(`Kya aap ₹${amount} withdraw karne ki request bhejna chahte hain?`, "CONFIRM WITHDRAW");
+  if (!ok) return;
+
+  showLoader("SUBMITTING REQUEST...");
 
   try {
-    // 1. Winning balance se amount minus karein
     const newWin = currentWin - amount;
     await fetch(`${FIREBASE_URL}/Users/${uid}/Winning.json`, {
       method: "PUT",
@@ -104,7 +107,6 @@ async function submitWithdraw() {
       body: JSON.stringify(newWin)
     });
 
-    // 2. Cloud Firestore 'withdraw_requests' mein request save karein (aapke verify karne ke liye)
     await fetch(`${FIRESTORE_URL}/withdraw_requests`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -122,50 +124,129 @@ async function submitWithdraw() {
       })
     });
 
-    msg.style.color = "#00ff88";
-    msg.innerText = "✅ Request Submitted! Verification ke baad aapke UPI ya Redeem Code par amount bhej diya jayega.";
     document.getElementById("withdrawAmount").value = "";
     await loadProfile();
+    hideLoader();
+    await showAppAlert("Request Submitted! Verification ke baad aapke UPI ya Redeem Code par amount bhej diya jayega.", "REQUEST SUBMITTED");
   } catch (err) {
-    msg.style.color = "#ff4d6d";
-    msg.innerText = "Error submitting request!";
+    hideLoader();
+    await showAppAlert("Request submit karne mein error aaya!", "ERROR");
   }
-
-  btn.disabled = false;
-  btn.innerText = "REQUEST WITHDRAW";
 }
 
-// Deposit UTR Submit Karein
 async function submitDeposit() {
   const utr = document.getElementById("depUtr").value.trim();
-  const msg = document.getElementById("depMsg");
-  const btn = document.getElementById("depBtn");
 
   if (utr.length !== 12) {
-    msg.style.color = "#ff4d6d";
-    msg.innerText = "Exact 12-digit UTR number dalein!";
+    await showAppAlert("Exact 12-digit UTR number dalein!", "INVALID UTR");
     return;
   }
 
-  btn.disabled = true;
-  btn.innerText = "SUBMITTING...";
+  showLoader("VERIFYING UTR...");
 
-  const depId = `dep_${uid}_${Date.now()}`;
-  await fetch(`${FIREBASE_URL}/Deposits/${depId}.json`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      uid: uid,
-      name: currentUser.Name || "Player",
-      utr: utr,
-      status: "PENDING",
-      time: new Date().toLocaleString()
-    })
-  });
+  try {
+    const checkRes = await fetch(`${FIREBASE_URL}/Bank_Transactions/${utr}.json`);
+    const existingTx = await checkRes.json();
+    if (existingTx && existingTx.used === true) {
+      hideLoader();
+      await showAppAlert("Yeh UTR number pehle hi use ho chuka hai!", "DUPLICATE UTR");
+      return;
+    }
 
-  msg.style.color = "#00ff88";
-  msg.innerText = "✅ Request Submitted! Verification ke baad Deposited Amount update ho jayega.";
-  document.getElementById("depUtr").value = "";
-  btn.disabled = false;
-  btn.innerText = "SUBMIT UTR";
+    const depCheckRes = await fetch(`${FIREBASE_URL}/Deposits.json`);
+    const allDeps = await depCheckRes.json();
+    if (allDeps) {
+      const alreadySubmitted = Object.values(allDeps).some(d => String(d.utr) === utr);
+      if (alreadySubmitted) {
+        hideLoader();
+        await showAppAlert("Yeh UTR pehle hi submit kiya ja chuka hai!", "ALREADY SUBMITTED");
+        return;
+      }
+    }
+
+    const depId = `dep_${uid}_${Date.now()}`;
+    await fetch(`${FIREBASE_URL}/Deposits/${depId}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        uid: uid,
+        name: currentUser.Name || "Player",
+        utr: utr,
+        status: "PENDING",
+        time: new Date().toLocaleString()
+      })
+    });
+
+    document.getElementById("depUtr").value = "";
+    hideLoader();
+    await showAppAlert("Request Submitted! Verification ke baad Deposited Amount update ho jayega.", "UTR SUBMITTED");
+  } catch (err) {
+    hideLoader();
+    await showAppAlert("Network error! Dobara koshish karein.", "ERROR");
+  }
+}
+
+// Transaction History Load & Show
+async function openHistoryModal() {
+  const modal = document.getElementById("historyModal");
+  const listEl = document.getElementById("historyList");
+  modal.style.display = "flex";
+  listEl.innerHTML = `<div class="hist-empty">Loading transactions...</div>`;
+
+  try {
+    let itemsHtml = "";
+
+    // 1. Deposits load karein (Realtime DB se)
+    const depRes = await fetch(`${FIREBASE_URL}/Deposits.json`);
+    const deps = await depRes.json();
+    if (deps) {
+      Object.values(deps).reverse().forEach(d => {
+        if (String(d.uid) === String(uid)) {
+          itemsHtml += `
+            <div class="hist-item">
+              <div>
+                <div class="hist-type">📲 Deposit (UTR: ${d.utr})</div>
+                <div class="hist-sub">${d.time || ""} ${d.amount ? "• ₹" + d.amount : ""}</div>
+              </div>
+              <span class="hist-status status-${d.status}">${d.status}</span>
+            </div>
+          `;
+        }
+      });
+    }
+
+    // 2. Withdrawals load karein (Firestore se)
+    const wdRes = await fetch(`${FIRESTORE_URL}/withdraw_requests`);
+    const wdData = await wdRes.json();
+    if (wdData && wdData.documents) {
+      wdData.documents.reverse().forEach(doc => {
+        const f = doc.fields || {};
+        const docUid = f.uid ? f.uid.stringValue : "";
+        if (docUid === String(uid)) {
+          const amt = f.amount ? f.amount.integerValue : "0";
+          const mode = f.payoutMode ? f.payoutMode.stringValue : "REDEEM";
+          const status = f.status ? f.status.stringValue : "PENDING";
+          const time = f.time ? f.time.stringValue : "";
+
+          itemsHtml += `
+            <div class="hist-item">
+              <div>
+                <div class="hist-type">💸 Withdraw ₹${amt} (${mode})</div>
+                <div class="hist-sub">${time}</div>
+              </div>
+              <span class="hist-status status-${status}">${status}</span>
+            </div>
+          `;
+        }
+      });
+    }
+
+    listEl.innerHTML = itemsHtml || `<div class="hist-empty">Abhi tak koi Deposit ya Withdraw transaction nahi hai.</div>`;
+  } catch (e) {
+    listEl.innerHTML = `<div class="hist-empty">History load karne mein error aaya!</div>`;
+  }
+}
+
+function closeHistoryModal() {
+  document.getElementById("historyModal").style.display = "none";
 }

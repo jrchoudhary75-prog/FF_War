@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FF War - Tournaments</title>
+  <link rel="stylesheet" href="ui_helper.css">
   <link rel="stylesheet" href="matches.css">
 </head>
 <body>
 
   <!-- Top Header -->
   <div class="top-bar">
-    <button class="back-btn" onclick="window.location.href='home.html'">← LOBBY</button>
+    <button class="back-btn" onclick="navigateTo('home.html', 'OPENING LOBBY...')">← LOBBY</button>
     <div class="page-title">TOURNAMENTS</div>
-    <div class="wallet-pill" onclick="window.location.href='wallet_mail.html?tab=wallet'" id="topWallet">₹0</div>
+    <div class="wallet-pill" onclick="navigateTo('profile.html', 'OPENING WALLET...')" id="topWallet">₹0</div>
   </div>
 
   <!-- Free vs Paid Tabs -->
@@ -26,7 +27,7 @@
     <div class="loader">Loading matches...</div>
   </div>
 
-  <!-- Rewarded Ad Simulation Modal (Free Match ke liye) -->
+  <!-- Rewarded Ad Modal (Free Match ke liye) -->
   <div class="modal-overlay" id="adModal">
     <div class="modal-box">
       <div class="ad-badge">SPONSORED AD</div>
@@ -43,14 +44,15 @@
       <h3>CUSTOM ROOM DETAILS</h3>
       <p class="room-note">Match start hone se 15 min pehle ID/Pass yahan update hota hai.</p>
       <div class="room-box">
-        <div><span>Room ID:</span> <strong id="dispRoomId">Not Released</strong></div>
-        <div><span>Password:</span> <strong id="dispRoomPass">Not Released</strong></div>
+        <div><span>Room ID:</span> <strong id="dispRoomId">15 min pehle milega</strong></div>
+        <div><span>Password:</span> <strong id="dispRoomPass">15 min pehle milega</strong></div>
       </div>
       <button class="btn-close-modal" onclick="closeRoomModal()">CLOSE</button>
     </div>
   </div>
 
   <script src="config.js"></script>
+  <script src="ui_helper.js"></script>
   <script src="matches.js"></script>
 </body>
 </html>

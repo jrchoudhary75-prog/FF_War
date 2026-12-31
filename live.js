@@ -1,4 +1,5 @@
 window.onload = async function() {
+  showLoader("CHECKING LIVE STREAM...");
   const player = document.getElementById("ytPlayer");
   const titleEl = document.querySelector(".stream-info h3");
   const descEl = document.querySelector(".stream-info p");
@@ -10,10 +11,10 @@ window.onload = async function() {
 
     if (liveData && liveData.isLive === true && liveData.videoId) {
       // Agar aap abhi LIVE hain toh video chalayein
-      player.src = `https://youtube.com/embed/${liveData.videoId}?autoplay=1&rel=0`;
+      player.src = `https://youtube.com{liveData.videoId}?autoplay=1&rel=0`;
       titleEl.innerText = liveData.title || "🔴 TOURNAMENT LIVE NOW!";
     } else {
-      // Agar live nahi hain toh fallback message dikhayein
+      // Agar live nahi hain toh offline banner dikhayein
       player.style.display = "none";
       document.querySelector(".live-badge").innerText = "⚪ OFFLINE";
       document.querySelector(".live-badge").style.background = "#555";
@@ -23,12 +24,13 @@ window.onload = async function() {
   } catch (err) {
     console.error("Live load error:", err);
   }
+  hideLoader();
 };
 
-function openFullChannel() {
+async function openFullChannel() {
   if (typeof YOUTUBE_CHANNEL_URL !== "undefined" && YOUTUBE_CHANNEL_URL.startsWith("http")) {
-    window.location.href = YOUTUBE_CHANNEL_URL;
+    navigateTo(YOUTUBE_CHANNEL_URL, "OPENING YOUTUBE...");
   } else {
-    alert("Channel link config.js mein set karein!");
+    await showAppAlert("Channel link config.js mein set karein!", "INFO");
   }
 }

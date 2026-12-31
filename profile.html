@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FF War - Profile & Wallet</title>
+  <link rel="stylesheet" href="ui_helper.css">
   <link rel="stylesheet" href="profile.css">
 </head>
 <body>
 
   <div class="top-bar">
-    <button class="back-btn" onclick="window.location.href='home.html'">← LOBBY</button>
+    <button class="back-btn" onclick="navigateTo('home.html', 'OPENING LOBBY...')">← LOBBY</button>
     <div class="page-title">PROFILE & WALLET</div>
-    <button class="mail-shortcut" onclick="window.location.href='mail.html'">📩 MAIL</button>
+    <button class="mail-shortcut" onclick="navigateTo('mail.html', 'OPENING MAIL...')">📩 MAIL</button>
   </div>
 
   <div class="container">
@@ -27,7 +28,6 @@
         <input type="number" id="editUid" placeholder="Enter Free Fire UID">
       </div>
       <button class="btn-save" id="saveProfileBtn" onclick="updateProfile()">UPDATE PROFILE</button>
-      <div class="msg-text" id="profileMsg"></div>
     </div>
 
     <!-- 2. WINNING & DEPOSITED BALANCE -->
@@ -42,16 +42,18 @@
       </div>
     </div>
 
-    <!-- 3. WITHDRAW WINNINGS (Firestore mein request jayegi) -->
+    <!-- TRANSACTION HISTORY BUTTON -->
+    <button class="btn-history" onclick="openHistoryModal()">📜 TRANSACTION HISTORY (DEPOSIT & WITHDRAW)</button>
+
+    <!-- 3. WITHDRAW WINNINGS -->
     <div class="card withdraw-card">
       <div class="card-title">💸 WITHDRAW WINNINGS</div>
       <p class="sub-text">Jeete hue paise nikalne ke liye amount dalein. Request verify hone par aapke UPI ya Redeem Code par bhej diya jayega.</p>
       <input type="number" id="withdrawAmount" placeholder="Enter Withdraw Amount (₹)">
       <button class="btn-withdraw" id="withdrawBtn" onclick="submitWithdraw()">REQUEST WITHDRAW</button>
-      <div class="msg-text" id="withdrawMsg"></div>
     </div>
 
-    <!-- 4. DEPOSIT VIA SCANNER (Clean QR Box, bina kisi extra text ke) -->
+    <!-- 4. DEPOSIT VIA SCANNER -->
     <div class="card deposit-card">
       <div class="card-title">📲 DEPOSIT MONEY</div>
       <p class="sub-text">Neeche diye gaye scanner par payment karein aur 12-digit UTR number submit karein.</p>
@@ -62,11 +64,24 @@
 
       <input type="number" id="depUtr" placeholder="Enter 12-Digit UTR Number">
       <button class="btn-deposit" id="depBtn" onclick="submitDeposit()">SUBMIT UTR</button>
-      <div class="msg-text" id="depMsg"></div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION HISTORY MODAL -->
+  <div class="history-overlay" id="historyModal">
+    <div class="history-box">
+      <div class="history-header">
+        <h3>📜 TRANSACTION HISTORY</h3>
+        <button class="close-hist-btn" onclick="closeHistoryModal()">✕</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="hist-empty">Loading history...</div>
+      </div>
     </div>
   </div>
 
   <script src="config.js"></script>
+  <script src="ui_helper.js"></script>
   <script src="profile.js"></script>
 </body>
 </html>

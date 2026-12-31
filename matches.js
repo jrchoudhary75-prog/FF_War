@@ -2,19 +2,46 @@ const uid = localStorage.getItem("FF_WAR_UID");
 if (!uid) window.location.href = "index.html";
 
 let currentTab = "free";
+let currentFilter = null;
 let userData = {};
 let allMatches = {};
 let pendingFreeMatchId = null;
 
+function getTodayDateStr() {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getTomorrowDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 window.onload = async function() {
+  showLoader("LOADING MATCHES...");
   const params = new URLSearchParams(window.location.search);
   const typeParam = params.get("type");
-  if (typeParam === "paid") {
-    currentTab = "paid";
+  const filterParam = params.get("filter");
+
+  if (filterParam) {
+    currentFilter = filterParam;
+    document.querySelector(".page-title").innerText = `MY ${filterParam.toUpperCase()} MATCHES`;
+    document.querySelector(".tab-bar").style.display = "none";
+  } else {
+    if (typeParam === "paid") currentTab = "paid";
+    if (typeParam === "all") currentTab = "all";
+    updateTabUI();
   }
 
-  updateTabUI();
   await loadUserAndMatches();
+  hideLoader();
 };
 
 function switchTab(tab) {
@@ -26,27 +53,32 @@ function switchTab(tab) {
 function updateTabUI() {
   const tFree = document.getElementById("tabFree");
   const tPaid = document.getElementById("tabPaid");
-  tFree.className = currentTab === "free" ? "tab-btn active-free" : "tab-btn";
-  tPaid.className = currentTab === "paid" ? "tab-btn active-paid" : "tab-btn";
+  if (currentTab === "all") {
+    tFree.className = "tab-btn active-free";
+    tPaid.className = "tab-btn active-paid";
+  } else {
+    tFree.className = currentTab === "free" ? "tab-btn active-free" : "tab-btn";
+    tPaid.className = currentTab === "paid" ? "tab-btn active-paid" : "tab-btn";
+  }
 }
 
 async function loadUserAndMatches() {
   try {
     const uRes = await fetch(`${FIREBASE_URL}/Users/${uid}.json`);
     userData = await uRes.json();
-    document.getElementById("topWallet").innerText = `₹${userData.Wallet || 0}`;
+    const totalBal = Number(userData.Deposited !== undefined ? userData.Deposited : (userData.Wallet || 0)) + Number(userData.Winning || 0);
+    document.getElementById("topWallet").innerText = `₹${totalBal}`;
 
-    // Firebase se live Matches load karein
     const mRes = await fetch(`${FIREBASE_URL}/Matches.json`);
     allMatches = await mRes.json();
 
-    // Agar Firebase mein abhi koi match nahi hai toh empty structure bana dein
     if (!allMatches) {
       allMatches = {
         match_free_1: {
           title: "BERMUDA SOLO FREE #1",
           type: "free",
-          status: "upcoming",
+          status: "active",
+          date: getTodayDateStr(),
           entry: 0,
           prize: "₹50 / Redeem Code",
           map: "Bermuda • Solo",
@@ -59,11 +91,12 @@ async function loadUserAndMatches() {
         match_paid_1: {
           title: "CLASH SQUAD PRO #1",
           type: "paid",
-          status: "upcoming",
+          status: "active",
+          date: getTomorrowDateStr(),
           entry: 20,
           prize: "₹150 Winner",
           map: "Bermuda • Squad",
-          time: "Today, 9:00 PM",
+          time: "Tomorrow, 9:00 PM",
           maxPlayers: 48,
           roomId: "",
           roomPass: "",
@@ -87,11 +120,32 @@ function renderMatches() {
   const container = document.getElementById("matchList");
   container.innerHTML = "";
 
+  const todayStr = getTodayDateStr();
   const keys = Object.keys(allMatches || {});
-  const filtered = keys.filter(k => allMatches[k].type === currentTab);
+
+  const filtered = keys.filter(k => {
+    const m = allMatches[k];
+    const playersObj = m.players || {};
+    const isJoined = playersObj[uid] ? true : false;
+    const isCompleted = m.status === "completed";
+    const matchDate = m.date || todayStr;
+
+    if (currentFilter === "upcoming") return isJoined && !isCompleted && matchDate > todayStr;
+    if (currentFilter === "ongoing") return isJoined && !isCompleted && matchDate === todayStr;
+    if (currentFilter === "completed") return isJoined && isCompleted;
+
+    if (isCompleted) return false;
+    if (currentTab === "all") return true;
+    return m.type === currentTab;
+  });
 
   if (filtered.length === 0) {
-    container.innerHTML = `<div class="loader">Abhi koi ${currentTab.toUpperCase()} match available nahi hai.</div>`;
+    let emptyMsg = `Abhi koi ${currentTab.toUpperCase()} match available nahi hai.`;
+    if (currentFilter === "upcoming") emptyMsg = "Aapne agle din ke kisi match mein abhi join nahi kiya hai.";
+    if (currentFilter === "ongoing") emptyMsg = "Aaj ke kisi match mein aapki entry nahi hai.";
+    if (currentFilter === "completed") emptyMsg = "Aapka koi bhi joined match abhi complete nahi hua hai.";
+
+    container.innerHTML = `<div class="loader">${emptyMsg}</div>`;
     return;
   }
 
@@ -100,9 +154,12 @@ function renderMatches() {
     const playersObj = m.players || {};
     const joinedCount = Object.keys(playersObj).length;
     const isJoined = playersObj[uid] ? true : false;
+    const isCompleted = m.status === "completed";
 
     let btnHtml = "";
-    if (isJoined) {
+    if (isCompleted) {
+      btnHtml = `<button class="btn-join" style="background:#444; color:#ccc;" disabled>COMPLETED</button>`;
+    } else if (isJoined) {
       btnHtml = `<button class="btn-join joined" onclick="showRoomDetails('${matchId}')">ROOM ID / PASS</button>`;
     } else if (m.type === "free") {
       btnHtml = `<button class="btn-join free" onclick="startFreeAd('${matchId}')">▶ WATCH AD & JOIN</button>`;
@@ -167,37 +224,46 @@ function startFreeAd(matchId) {
 
 async function completeFreeJoin() {
   if (!pendingFreeMatchId) return;
-  const btn = document.getElementById("claimAdBtn");
-  btn.disabled = true;
-  btn.innerText = "JOINING...";
+  document.getElementById("adModal").style.display = "none";
+  showLoader("JOINING MATCH...");
 
   await registerPlayerInMatch(pendingFreeMatchId);
-  document.getElementById("adModal").style.display = "none";
   pendingFreeMatchId = null;
+  hideLoader();
+  await showAppAlert("Aapki Free Entry confirm ho gayi hai!", "JOINED SUCCESSFULLY");
 }
 
 async function joinPaidMatch(matchId) {
   const m = allMatches[matchId];
-  const currentBalance = Number(userData.Wallet || 0);
+  const currentDep = Number(userData.Deposited !== undefined ? userData.Deposited : (userData.Wallet || 0));
   const fee = Number(m.entry || 0);
 
-  if (currentBalance < fee) {
-    if (confirm(`Aapke wallet mein ₹${currentBalance} hain, aur entry fee ₹${fee} hai. Kya aap UPI se paise add karna chahte hain?`)) {
-      window.location.href = "wallet_mail.html?tab=wallet";
+  if (currentDep < fee) {
+    const goWallet = await showAppConfirm(
+      `Aapke Deposited Wallet mein ₹${currentDep} hain, aur entry fee ₹${fee} hai. Kya aap paise add karna chahte hain?`,
+      "INSUFFICIENT BALANCE"
+    );
+    if (goWallet) {
+      navigateTo("profile.html", "OPENING WALLET...");
     }
     return;
   }
 
-  if (!confirm(`Kya aap ₹${fee} dekar "${m.title}" join karna chahte hain?`)) return;
+  const ok = await showAppConfirm(`Kya aap ₹${fee} dekar "${m.title}" join karna chahte hain?`, "CONFIRM ENTRY");
+  if (!ok) return;
 
-  const newBalance = currentBalance - fee;
-  await fetch(`${FIREBASE_URL}/Users/${uid}/Wallet.json`, {
-    method: "PUT",
+  showLoader("JOINING MATCH...");
+
+  const newDep = currentDep - fee;
+  await fetch(`${FIREBASE_URL}/Users/${uid}.json`, {
+    method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(newBalance)
+    body: JSON.stringify({ Deposited: newDep, Wallet: newDep })
   });
 
   await registerPlayerInMatch(matchId);
+  hideLoader();
+  await showAppAlert(`₹${fee} entry fee kat gayi hai aur aap match mein join ho gaye hain!`, "MATCH JOINED");
 }
 
 async function registerPlayerInMatch(matchId) {

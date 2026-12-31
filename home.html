@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>FF War - Lobby</title>
+  <link rel="stylesheet" href="ui_helper.css">
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
@@ -16,35 +17,35 @@
     </div>
 
     <!-- Top-Right Mail & Settings -->
-    <button class="tap-zone btn-mail" onclick="openPage('mail.html')">
+    <button class="tap-zone btn-mail" onclick="openPage('mail.html', 'OPENING MAIL...')">
       <span class="mail-badge" id="mailDot"></span>
     </button>
     <button class="tap-zone btn-settings" onclick="openSettingsModal()"></button>
 
     <!-- Status Tabs (Upcoming, Ongoing, Completed) -->
-    <button class="tap-zone btn-upcoming" onclick="openPage('matches.html?filter=upcoming')"></button>
-    <button class="tap-zone btn-ongoing" onclick="openPage('matches.html?filter=ongoing')"></button>
-    <button class="tap-zone btn-completed" onclick="openPage('matches.html?filter=completed')"></button>
+    <button class="tap-zone btn-upcoming" onclick="openPage('matches.html?filter=upcoming', 'LOADING MATCHES...')"></button>
+    <button class="tap-zone btn-ongoing" onclick="openPage('matches.html?filter=ongoing', 'LOADING MATCHES...')"></button>
+    <button class="tap-zone btn-completed" onclick="openPage('matches.html?filter=completed', 'LOADING MATCHES...')"></button>
 
     <!-- Main Highlight Cards: PAID MATCH & FREE MATCH -->
-    <button class="tap-zone btn-paid" onclick="openPage('matches.html?type=paid')"></button>
-    <button class="tap-zone btn-free" onclick="openPage('matches.html?type=free')"></button>
+    <button class="tap-zone btn-paid" onclick="openPage('matches.html?type=paid', 'LOADING PAID MATCHES...')"></button>
+    <button class="tap-zone btn-free" onclick="openPage('matches.html?type=free', 'LOADING FREE MATCHES...')"></button>
 
     <!-- Watch Live Stream -->
     <button class="tap-zone btn-live" onclick="openLiveStream()"></button>
 
     <!-- Tournaments & Leaderboard -->
-    <button class="tap-zone btn-tournaments" onclick="openPage('matches.html?type=all')"></button>
-    <button class="tap-zone btn-leaderboard" onclick="openPage('leaderboard.html')"></button>
+    <button class="tap-zone btn-tournaments" onclick="openPage('matches.html?type=all', 'LOADING TOURNAMENTS...')"></button>
+    <button class="tap-zone btn-leaderboard" onclick="openPage('leaderboard.html', 'LOADING RANKINGS...')"></button>
 
     <!-- Bottom Navigation Bar -->
-    <button class="tap-zone nav-home" onclick="openPage('home.html')"></button>
-    <button class="tap-zone nav-trophy" onclick="openPage('matches.html?type=all')"></button>
+    <button class="tap-zone nav-home" onclick="openPage('home.html', 'REFRESHING...')"></button>
+    <button class="tap-zone nav-trophy" onclick="openPage('matches.html?type=all', 'LOADING TOURNAMENTS...')"></button>
     <button class="tap-zone nav-video" onclick="openLiveStream()"></button>
-    <button class="tap-zone nav-wallet" onclick="openPage('profile.html')"></button>
-    <button class="tap-zone nav-profile" onclick="openPage('profile.html')"></button>
+    <button class="tap-zone nav-wallet" onclick="openPage('profile.html', 'OPENING WALLET...')"></button>
+    <button class="tap-zone nav-profile" onclick="openPage('profile.html', 'OPENING PROFILE...')"></button>
 
-    <!-- SETTINGS MODAL (Full Screen Mode + Logout) -->
+    <!-- SETTINGS MODAL -->
     <div class="modal-overlay" id="settingsModal">
       <div class="modal-box">
         <h3>⚙️ SETTINGS</h3>
@@ -56,6 +57,7 @@
   </div>
 
   <script src="config.js"></script>
+  <script src="ui_helper.js"></script>
   <script src="home.js"></script>
 </body>
 </html>
