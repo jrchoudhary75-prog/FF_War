@@ -36,12 +36,9 @@ function openPage(pageUrl) {
 }
 
 function openLiveStream() {
-  if (typeof LIVE_STREAM_URL !== "undefined" && LIVE_STREAM_URL.startsWith("http")) {
-    window.open(LIVE_STREAM_URL, "_blank");
-  } else {
-    alert("Live Stream match start hone par shuru hogi!");
-  }
+  window.location.href = "live.html";
 }
+
 
 function openSettingsModal() {
   document.getElementById("settingsModal").style.display = "flex";

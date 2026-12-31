@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - Live Stream</title>
+  <link rel="stylesheet" href="live.css">
+</head>
+<body>
+
+  <!-- Top Header -->
+  <div class="top-bar">
+    <button class="back-btn" onclick="window.location.href='home.html'">← LOBBY</button>
+    <div class="page-title">🔴 LIVE STREAM</div>
+    <div style="width: 60px;"></div>
+  </div>
+
+  <div class="container">
+    <!-- Video Player Box -->
+    <div class="video-card">
+      <div class="live-badge">● WATCHING LIVE</div>
+      <div class="iframe-wrapper">
+        <iframe id="ytPlayer" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="stream-info">
+        <h3>FF WAR OFFICIAL TOURNAMENT LIVE</h3>
+        <p>Match ke live updates aur room details ke liye stream dekhein aur channel ko subscribe karein.</p>
+      </div>
+    </div>
+
+    <!-- Visit Full YouTube Channel Button -->
+    <div class="channel-card">
+      <div class="yt-icon">▶</div>
+      <div class="ch-details">
+        <h4>FF WAR GAMING</h4>
+        <span>Official YouTube Channel</span>
+      </div>
+      <button class="btn-sub" onclick="openFullChannel()">OPEN CHANNEL</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="live.js"></script>
+</body>
+</html>
