@@ -15,11 +15,11 @@
       <div class="player-stats" id="pStats">LVL 1 • ₹0</div>
     </div>
 
-    <!-- Top-Right Mail & Logout/Settings -->
+    <!-- Top-Right Mail & Settings -->
     <button class="tap-zone btn-mail" onclick="openPage('mail.html', this)">
       <span class="mail-badge" id="mailDot"></span>
     </button>
-    <button class="tap-zone btn-settings" onclick="logoutUser(this)" title="Logout"></button>
+    <button class="tap-zone btn-settings" onclick="openSettingsModal()"></button>
 
     <!-- Status Tabs (Upcoming, Ongoing, Completed) -->
     <button class="tap-zone btn-upcoming" onclick="openPage('matches.html?filter=upcoming', this)"></button>
@@ -31,7 +31,7 @@
     <button class="tap-zone btn-free" onclick="openPage('matches.html?type=free', this)"></button>
 
     <!-- Watch Live Stream -->
-    <button class="tap-zone btn-live" onclick="openLiveStream(this)"></button>
+    <button class="tap-zone btn-live" onclick="openLiveStream()"></button>
 
     <!-- Tournaments & Leaderboard -->
     <button class="tap-zone btn-tournaments" onclick="openPage('matches.html?type=all', this)"></button>
@@ -40,9 +40,19 @@
     <!-- Bottom Navigation Bar -->
     <button class="tap-zone nav-home" onclick="openPage('home.html', this)"></button>
     <button class="tap-zone nav-trophy" onclick="openPage('matches.html?type=all', this)"></button>
-    <button class="tap-zone nav-video" onclick="openLiveStream(this)"></button>
+    <button class="tap-zone nav-video" onclick="openLiveStream()"></button>
     <button class="tap-zone nav-wallet" onclick="openPage('profile.html', this)"></button>
     <button class="tap-zone nav-profile" onclick="openPage('profile.html', this)"></button>
+
+    <!-- SETTINGS MODAL (Full Screen Mode + Logout) -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal-box">
+        <h3>⚙️ SETTINGS</h3>
+        <button class="modal-btn btn-fullscreen" onclick="toggleFullScreen()">🖥️ TOGGLE FULL SCREEN</button>
+        <button class="modal-btn btn-logout" onclick="logoutUser()">🚪 LOGOUT ACCOUNT</button>
+        <button class="modal-btn btn-close" onclick="closeSettingsModal()">CLOSE</button>
+      </div>
+    </div>
   </div>
 
   <script src="config.js"></script>

@@ -30,30 +30,38 @@ window.onload = async function() {
   }
 };
 
-function openPage(pageUrl, btnElement) {
-  if (btnElement) {
-    btnElement.classList.add("clicked");
-  }
-  setTimeout(() => {
-    window.location.href = pageUrl;
-  }, 180);
+function openPage(pageUrl) {
+  window.location.href = pageUrl;
 }
 
-function openLiveStream(btnElement) {
-  if (btnElement) btnElement.classList.add("clicked");
-  setTimeout(() => {
-    if (btnElement) btnElement.classList.remove("clicked");
-    alert("Live Stream match start hone par shuru hogi!");
-  }, 180);
+function openLiveStream() {
+  alert("Live Stream match start hone par shuru hogi!");
 }
 
-function logoutUser(btnElement) {
-  if (btnElement) btnElement.classList.add("clicked");
-  setTimeout(() => {
-    if (btnElement) btnElement.classList.remove("clicked");
-    if (confirm("Kya aap account logout karna chahte hain?")) {
-      localStorage.removeItem("FF_WAR_UID");
-      window.location.href = "index.html";
+function openSettingsModal() {
+  document.getElementById("settingsModal").style.display = "flex";
+}
+
+function closeSettingsModal() {
+  document.getElementById("settingsModal").style.display = "none";
+}
+
+function toggleFullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {
+      alert("Aapke browser mein Full Screen supported nahi hai.");
+    });
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
     }
-  }, 180);
+  }
+  closeSettingsModal();
+}
+
+function logoutUser() {
+  if (confirm("Kya aap account logout karna chahte hain?")) {
+    localStorage.removeItem("FF_WAR_UID");
+    window.location.href = "index.html";
+  }
 }

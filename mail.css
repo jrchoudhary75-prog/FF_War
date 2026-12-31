@@ -82,7 +82,6 @@ body {
   background: linear-gradient(90deg, #7b00ff, #b829ff);
   color: #fff;
   border-color: #d980ff;
-  box-shadow: 0 0 15px rgba(184, 41, 255, 0.5);
 }
 
 .content-box {
@@ -139,7 +138,7 @@ body {
   letter-spacing: 1px;
 }
 
-/* Scanner Upload Tab */
+/* Claim Prize Card */
 .scanner-card {
   background: rgba(22, 12, 46, 0.92);
   border: 1.5px solid rgba(255, 183, 0, 0.45);
@@ -163,13 +162,51 @@ body {
 input[type="text"] {
   width: 100%;
   padding: 11px 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 9px;
   color: #fff;
   font-size: 13.5px;
   outline: none;
+}
+
+/* Choice Buttons (Redeem vs UPI) */
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.choice-btn {
+  padding: 11px 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ccc;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.choice-btn.active-choice {
+  background: linear-gradient(90deg, #ff6a00, #ffb700);
+  color: #000;
+  border-color: #ffe066;
+}
+
+.option-panel {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hint-text {
+  font-size: 12px !important;
+  color: #d8cef0 !important;
+  margin-bottom: 12px !important;
 }
 
 .file-label {
@@ -202,7 +239,7 @@ input[type="file"] {
   padding: 12px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(90deg, #ff6a00, #ffb700);
+  background: linear-gradient(90deg, #00c853, #00e676);
   color: #000;
   font-weight: 800;
   font-size: 13.5px;

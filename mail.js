@@ -1,6 +1,7 @@
 const uid = localStorage.getItem("FF_WAR_UID");
 if (!uid) window.location.href = "index.html";
 
+let selectedPrizeMethod = "REDEEM"; // Default Redeem Code
 let compressedQrData = "";
 
 window.onload = async function() {
@@ -9,13 +10,22 @@ window.onload = async function() {
 
 function switchMailTab(tab) {
   document.getElementById("tabInbox").className = tab === "inbox" ? "tab-btn active-tab" : "tab-btn";
-  document.getElementById("tabScanner").className = tab === "scanner" ? "tab-btn active-tab" : "tab-btn";
+  document.getElementById("tabClaim").className = tab === "claim" ? "tab-btn active-tab" : "tab-btn";
 
   document.getElementById("inboxSection").style.display = tab === "inbox" ? "block" : "none";
-  document.getElementById("scannerSection").style.display = tab === "scanner" ? "block" : "none";
+  document.getElementById("claimSection").style.display = tab === "claim" ? "block" : "none";
 }
 
-// Cloud Firestore se user ke mails load karein
+function selectPrizeType(method) {
+  selectedPrizeMethod = method;
+  document.getElementById("btnChooseRedeem").className = method === "REDEEM" ? "choice-btn active-choice" : "choice-btn";
+  document.getElementById("btnChooseUpi").className = method === "UPI" ? "choice-btn active-choice" : "choice-btn";
+
+  document.getElementById("redeemOptionBox").style.display = method === "REDEEM" ? "block" : "none";
+  document.getElementById("upiOptionBox").style.display = method === "UPI" ? "block" : "none";
+  document.getElementById("claimStatus").innerText = "";
+}
+
 async function loadFirestoreMails() {
   const loader = document.getElementById("mailLoader");
   const listEl = document.getElementById("mailList");
@@ -25,7 +35,6 @@ async function loadFirestoreMails() {
     const data = await res.json();
 
     if (!data.documents || data.documents.length === 0) {
-      // Agar Firestore khali hai toh ek Welcome Mail auto-create karein
       await createWelcomeMailInFirestore();
       return loadFirestoreMails();
     }
@@ -65,14 +74,13 @@ async function createWelcomeMailInFirestore() {
     body: JSON.stringify({
       fields: {
         title: { stringValue: "Welcome to FF War!" },
-        text: { stringValue: "Yahan aapko jeete hue Redeem Codes aur tournament updates milenge. UPI prize ke liye 'Upload Scanner' tab use karein." },
+        text: { stringValue: "Yahan aapko jeete hue Redeem Codes aur tournament updates milenge. Prize claim karne ke liye 'Claim Prize' tab use karein." },
         time: { stringValue: new Date().toLocaleDateString() }
       }
     })
   });
 }
 
-// User ka QR Scanner compress karke preview dikhayein
 function previewUserQr(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -101,44 +109,64 @@ function previewUserQr(event) {
   reader.readAsDataURL(file);
 }
 
-// Scanner ko Firestore 'prize_claims' collection mein upload karein
-async function submitScannerToFirestore() {
+async function submitPrizeClaim() {
   const matchName = document.getElementById("matchNameInput").value.trim();
-  const statusEl = document.getElementById("scannerStatus");
-  const btn = document.getElementById("uploadQrBtn");
+  const statusEl = document.getElementById("claimStatus");
 
-  if (!matchName || !compressedQrData) {
+  if (!matchName) {
     statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Please Match ka naam aur apna UPI QR Scanner select karein!";
+    statusEl.innerText = "Please jeete hue Match ka naam dalein!";
     return;
   }
 
-  btn.disabled = true;
-  btn.innerText = "UPLOADING TO FIRESTORE...";
+  if (selectedPrizeMethod === "UPI" && !compressedQrData) {
+    statusEl.style.color = "#ff4d6d";
+    statusEl.innerText = "Please apna UPI QR Scanner upload karein!";
+    return;
+  }
+
+  statusEl.style.color = "#ffd700";
+  statusEl.innerText = "Submitting claim...";
 
   try {
-    await fetch(`${FIRESTORE_URL}/prize_claims`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fields: {
-          uid: { stringValue: String(uid) },
-          matchName: { stringValue: matchName },
-          qrImage: { stringValue: compressedQrData },
-          status: { stringValue: "PENDING" },
-          time: { stringValue: new Date().toLocaleString() }
-        }
-      })
-    });
+    if (selectedPrizeMethod === "REDEEM") {
+      // Realtime DB PrizeClaims mein bhejein taaki Python Bot turant Redeem Code bhej de
+      const claimId = `claim_${uid}_${Date.now()}`;
+      await fetch(`${FIREBASE_URL}/PrizeClaims/${claimId}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uid: uid,
+          matchName: matchName,
+          type: "REDEEM_CODE",
+          status: "PENDING",
+          time: new Date().toLocaleString()
+        })
+      });
+      statusEl.style.color = "#00ff88";
+      statusEl.innerText = "✅ Redeem Code Claim Submitted! Jald hi Inbox mein code aa jayega.";
+    } else {
+      // Firestore prize_claims mein UPI Scanner bhejein
+      await fetch(`${FIRESTORE_URL}/prize_claims`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            uid: { stringValue: String(uid) },
+            matchName: { stringValue: matchName },
+            qrImage: { stringValue: compressedQrData },
+            status: { stringValue: "PENDING" },
+            time: { stringValue: new Date().toLocaleString() }
+          }
+        })
+      });
+      statusEl.style.color = "#00ff88";
+      statusEl.innerText = "✅ UPI Scanner Uploaded! Python Bot jald hi payment karega.";
+    }
 
-    statusEl.style.color = "#00ff88";
-    statusEl.innerText = "✅ Scanner Uploaded! Python Bot jald hi aapke UPI par prize bhejega.";
     document.getElementById("matchNameInput").value = "";
   } catch (err) {
     statusEl.style.color = "#ff4d6d";
-    statusEl.innerText = "Upload failed! Firestore rules check karein.";
+    statusEl.innerText = "Error! Database rules check karein.";
   }
-
-  btn.disabled = false;
-  btn.innerText = "UPLOAD SCANNER TO CLAIM";
 }

@@ -14,33 +14,47 @@
     <div style="width: 60px;"></div>
   </div>
 
-  <!-- 2 Tabs: Inbox vs Upload Scanner -->
+  <!-- 2 Tabs: Inbox vs Claim Prize -->
   <div class="tab-bar">
     <button class="tab-btn active-tab" id="tabInbox" onclick="switchMailTab('inbox')">📩 INBOX MAILS</button>
-    <button class="tab-btn" id="tabScanner" onclick="switchMailTab('scanner')">📲 UPLOAD SCANNER</button>
+    <button class="tab-btn" id="tabClaim" onclick="switchMailTab('claim')">🏆 CLAIM PRIZE</button>
   </div>
 
-  <!-- TAB 1: INBOX (Firestore se load hoga) -->
+  <!-- TAB 1: INBOX -->
   <div class="content-box" id="inboxSection">
     <div class="loader" id="mailLoader">Loading mails from Firestore...</div>
     <div id="mailList"></div>
   </div>
 
-  <!-- TAB 2: UPLOAD UPI SCANNER -->
-  <div class="content-box" id="scannerSection" style="display: none;">
+  <!-- TAB 2: WINNER CHOICE (REDEEM CODE vs UPI SCANNER) -->
+  <div class="content-box" id="claimSection" style="display: none;">
     <div class="scanner-card">
-      <h3>🏆 CLAIM PRIZE VIA UPI SCANNER</h3>
-      <p>Agar aap match jeete hain aur UPI se prize lena chahte hain, toh apna UPI QR Code (Scanner) yahan upload karein.</p>
+      <h3>🏆 SELECT PRIZE METHOD</h3>
+      <p>Jeete hue tournament ka naam dalein aur chunein ki aapko prize kis roop mein chahiye:</p>
 
       <input type="text" id="matchNameInput" placeholder="Jeete hue Match ka Naam (e.g. Bermuda #1)">
-      
-      <label class="file-label">Select UPI QR Scanner Image:</label>
-      <input type="file" id="qrFileInput" accept="image/*" onchange="previewUserQr(event)">
-      
-      <img id="qrPreviewImg" class="qr-preview">
 
-      <button class="btn-upload" id="uploadQrBtn" onclick="submitScannerToFirestore()">UPLOAD SCANNER TO CLAIM</button>
-      <div class="status-msg" id="scannerStatus"></div>
+      <!-- Option Selection Buttons -->
+      <div class="choice-grid">
+        <button class="choice-btn active-choice" id="btnChooseRedeem" onclick="selectPrizeType('REDEEM')">🎁 REDEEM CODE</button>
+        <button class="choice-btn" id="btnChooseUpi" onclick="selectPrizeType('UPI')">📲 UPI (SCANNER)</button>
+      </div>
+
+      <!-- Option A: Redeem Code Info -->
+      <div id="redeemOptionBox" class="option-panel">
+        <p class="hint-text">Submit karte hi hamara Python Bot aapko Google Play Redeem Code seedha aapke Inbox mein bhej dega.</p>
+        <button class="btn-upload" id="submitRedeemBtn" onclick="submitPrizeClaim()">CLAIM REDEEM CODE</button>
+      </div>
+
+      <!-- Option B: UPI Scanner Upload Box -->
+      <div id="upiOptionBox" class="option-panel" style="display: none;">
+        <label class="file-label">Apna UPI QR Scanner Upload Karein:</label>
+        <input type="file" id="qrFileInput" accept="image/*" onchange="previewUserQr(event)">
+        <img id="qrPreviewImg" class="qr-preview">
+        <button class="btn-upload" id="submitUpiBtn" onclick="submitPrizeClaim()">UPLOAD SCANNER & CLAIM</button>
+      </div>
+
+      <div class="status-msg" id="claimStatus"></div>
     </div>
   </div>
 
