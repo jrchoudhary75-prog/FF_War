@@ -2,13 +2,7 @@ let uid = localStorage.getItem("FF_WAR_UID");
 if (!uid) window.location.href = "index.html";
 
 let currentUser = {};
-let myReferralCode = "";
-
-window.onload = async function() {
-  showLoader("LOADING PROFILE...");
-  await loadProfile();
-  hideLoader();
-};
+let myReferralCode = localStorage.getItem("FF_WAR_REF_CODE") || "";
 
 function generateUniqueRefCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -18,6 +12,23 @@ function generateUniqueRefCode() {
   }
   return "FFW" + randomPart;
 }
+
+// Page khulte hi turant Cache se Referral Code aur Name dikhayein (0 second load)
+document.addEventListener("DOMContentLoaded", () => {
+  const cachedName = localStorage.getItem("FF_WAR_NAME");
+  if (cachedName) document.getElementById("editName").value = cachedName;
+  document.getElementById("editUid").value = uid;
+
+  if (myReferralCode) {
+    document.getElementById("myRefCode").innerText = myReferralCode;
+  }
+});
+
+window.onload = async function() {
+  showLoader("LOADING PROFILE...");
+  await loadProfile();
+  hideLoader();
+};
 
 async function loadProfile() {
   try {
@@ -34,10 +45,13 @@ async function loadProfile() {
       document.getElementById("depBalance").innerText = `₹${dep}`;
       document.getElementById("winBalance").innerText = `₹${win}`;
 
-      // Agar purane account mein ReferralCode nahi bana tha toh abhi bana kar save kar dein
+      // Agar ReferralCode nahi bana hai toh turant banakar Cache aur Firebase mein save karein
       if (!currentUser.ReferralCode) {
         myReferralCode = generateUniqueRefCode();
         currentUser.ReferralCode = myReferralCode;
+        localStorage.setItem("FF_WAR_REF_CODE", myReferralCode);
+        document.getElementById("myRefCode").innerText = myReferralCode;
+
         await fetch(`${FIREBASE_URL}/Users/${uid}/ReferralCode.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -50,15 +64,18 @@ async function loadProfile() {
         });
       } else {
         myReferralCode = currentUser.ReferralCode;
+        localStorage.setItem("FF_WAR_REF_CODE", myReferralCode);
+        document.getElementById("myRefCode").innerText = myReferralCode;
       }
 
       const refCount = Number(currentUser.ReferralCount || 0);
       const bonusRate = typeof REFERRAL_BONUS !== "undefined" ? Number(REFERRAL_BONUS) : 5;
-      document.getElementById("myRefCode").innerText = myReferralCode;
       document.getElementById("refStatsText").innerText = `Total Referrals: ${refCount} (Earned: ₹${refCount * bonusRate})`;
     }
   } catch (err) {
-    console.error(err);
+    if (!myReferralCode) {
+      document.getElementById("myRefCode").innerText = "OFFLINE";
+    }
   }
 }
 
@@ -94,7 +111,6 @@ async function updateProfile() {
         body: JSON.stringify(currentUser)
       });
 
-      // ReferralCode mapping ko bhi naye UID par update karein
       if (myReferralCode) {
         await fetch(`${FIREBASE_URL}/ReferralCodes/${myReferralCode}.json`, {
           method: "PUT",
@@ -230,6 +246,7 @@ async function submitDeposit() {
   }
 }
 
+// Transaction History Modal (100% Working)
 async function openHistoryModal() {
   const modal = document.getElementById("historyModal");
   const listEl = document.getElementById("historyList");
@@ -239,6 +256,7 @@ async function openHistoryModal() {
   try {
     let itemsHtml = "";
 
+    // 1. Deposits load karein
     const depRes = await fetch(`${FIREBASE_URL}/Deposits.json`);
     const deps = await depRes.json();
     if (deps) {
@@ -257,6 +275,7 @@ async function openHistoryModal() {
       });
     }
 
+    // 2. Withdrawals load karein
     const wdRes = await fetch(`${FIRESTORE_URL}/withdraw_requests`);
     const wdData = await wdRes.json();
     if (wdData && wdData.documents) {
@@ -265,26 +284,16 @@ async function openHistoryModal() {
         const docUid = f.uid ? f.uid.stringValue : "";
         if (docUid === String(uid)) {
           const amt = f.amount ? f.amount.integerValue : "0";
-          const mode = f.payoutMode ? f.payoutMode.stringValue : "REDEEM";
-          const status = f.status ? f.status.stringValue : "PENDING";
-          const time = f.time ? f.time.stringValue : "";
-
-          itemsHtml += `
-            <div class="hist-item">
-              <div>
-                <div class="hist-type">💸 Withdraw ₹${amt} (${mode})</div>
-                <div class="hist-sub">${time}</div>
-              </div>
-              <span class="hist-status status-${status}">${status}</span>
-            </div>
-          `;
-        }
-      });
-    }
-
-    listEl.innerHTML = itemsHtml || `<div class="hist-empty">Abhi tak koi Deposit ya Withdraw transaction nahi hai.</div>`;
-  } catch (e) {
-    listEl.innerHTML = <div class="hist-empty">History load karne mein error aaya!</div>;
+const mode = f.payoutMode ? f.payoutMode.stringValue : "REDEEM";
+const status = f.status ? f.status.stringValue : "PENDING";
+const time = f.time ? f.time.stringValue : "";
+itemsHtml += `<div class="hist-item"> <div> <div class="hist-type">💸 Withdraw ₹${amt} (${mode})</div> <div class="hist-sub">${time}</div> </div> <span class="hist-status status-${status}">${status}</span> </div>`;
+}
+});
+}
+listEl.innerHTML = itemsHtml || `<div class="hist-empty">Abhi tak koi Deposit ya Withdraw transaction nahi hai.</div>`;
+} catch (e) {
+listEl.innerHTML = `<div class="hist-empty">History load karne mein error aaya!</div>`;
 }
 }
 function closeHistoryModal() {

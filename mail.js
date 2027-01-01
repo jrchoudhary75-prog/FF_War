@@ -6,10 +6,34 @@ let compressedQrData = "";
 
 window.onload = async function() {
   showLoader("LOADING INBOX...");
+  await markLobbyMailAsRead();
   await loadUserPayoutPrefs();
   await loadFirestoreMails();
   hideLoader();
 };
+
+// Lobby ke Mail icon par dikhne wale Red Dot ko hatane ke liye
+async function markLobbyMailAsRead() {
+  try {
+    const res = await fetch(`${FIREBASE_URL}/Users/${uid}/Inbox.json`);
+    const inboxData = await res.json();
+    if (inboxData) {
+      const updates = {};
+      Object.keys(inboxData).forEach(key => {
+        if (inboxData[key] && inboxData[key].read === false) {
+          updates[`${key}/read`] = true;
+        }
+      });
+      if (Object.keys(updates).length > 0) {
+        await fetch(`${FIREBASE_URL}/Users/${uid}/Inbox.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates)
+        });
+      }
+    }
+  } catch (e) {}
+}
 
 function switchMailTab(tab) {
   document.getElementById("tabInbox").className = tab === "inbox" ? "tab-btn active-tab" : "tab-btn";
