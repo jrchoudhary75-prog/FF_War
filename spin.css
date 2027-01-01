@@ -1,0 +1,167 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  user-select: none;
+}
+
+html {
+  background-color: #030108;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+body {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 932px;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: radial-gradient(circle at top, #280f52, #080312 80%);
+  color: #fff;
+  box-shadow: 0 0 40px rgba(160, 40, 255, 0.35);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: rgba(15, 8, 32, 0.95);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+}
+
+.back-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.page-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffd700;
+  letter-spacing: 0.8px;
+}
+
+.wallet-pill {
+  background: linear-gradient(90deg, #ff7b00, #ffc400);
+  color: #000;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.spin-container {
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.spin-header h2 {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 10px #b400ff;
+}
+
+.spin-header p {
+  font-size: 12px;
+  color: #b8a8d8;
+  margin-top: 4px;
+  margin-bottom: 18px;
+}
+
+.wheel-wrapper {
+  position: relative;
+  width: 310px;
+  height: 310px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32px;
+  color: #ffd700;
+  text-shadow: 0 0 12px #ff2a5f;
+  z-index: 10;
+}
+
+#wheelCanvas {
+  border-radius: 50%;
+  border: 5px solid #ffd700;
+  box-shadow: 0 0 28px rgba(255, 215, 0, 0.45);
+}
+
+.wheel-center {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle, #ff8c00, #b400ff);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
+  color: #fff;
+  box-shadow: 0 0 15px #000;
+}
+
+.spin-action-card {
+  width: 100%;
+  background: rgba(22, 12, 46, 0.92);
+  border: 1.5px solid rgba(180, 0, 255, 0.45);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.spin-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe066;
+  margin-bottom: 12px;
+}
+
+.btn-spin {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #ff6a00, #ffb700);
+  color: #000;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(255, 140, 0, 0.5);
+}
+
+.btn-spin:disabled {
+  background: #444;
+  color: #888;
+  box-shadow: none;
+  cursor: not-allowed;
+}

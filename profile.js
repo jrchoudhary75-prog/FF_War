@@ -2,12 +2,22 @@ let uid = localStorage.getItem("FF_WAR_UID");
 if (!uid) window.location.href = "index.html";
 
 let currentUser = {};
+let myReferralCode = "";
 
 window.onload = async function() {
   showLoader("LOADING PROFILE...");
   await loadProfile();
   hideLoader();
 };
+
+function generateUniqueRefCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let randomPart = "";
+  for (let i = 0; i < 3; i++) {
+    randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return "FFW" + randomPart;
+}
 
 async function loadProfile() {
   try {
@@ -23,9 +33,42 @@ async function loadProfile() {
 
       document.getElementById("depBalance").innerText = `₹${dep}`;
       document.getElementById("winBalance").innerText = `₹${win}`;
+
+      // Agar purane account mein ReferralCode nahi bana tha toh abhi bana kar save kar dein
+      if (!currentUser.ReferralCode) {
+        myReferralCode = generateUniqueRefCode();
+        currentUser.ReferralCode = myReferralCode;
+        await fetch(`${FIREBASE_URL}/Users/${uid}/ReferralCode.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(myReferralCode)
+        });
+        await fetch(`${FIREBASE_URL}/ReferralCodes/${myReferralCode}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(String(uid))
+        });
+      } else {
+        myReferralCode = currentUser.ReferralCode;
+      }
+
+      const refCount = Number(currentUser.ReferralCount || 0);
+      const bonusRate = typeof REFERRAL_BONUS !== "undefined" ? Number(REFERRAL_BONUS) : 5;
+      document.getElementById("myRefCode").innerText = myReferralCode;
+      document.getElementById("refStatsText").innerText = `Total Referrals: ${refCount} (Earned: ₹${refCount * bonusRate})`;
     }
   } catch (err) {
     console.error(err);
+  }
+}
+
+async function copyReferralCode() {
+  if (!myReferralCode) return;
+  try {
+    await navigator.clipboard.writeText(myReferralCode);
+    await showAppAlert(`Aapka Referral Code (${myReferralCode}) copy ho gaya hai! Apne doston ko bhejein.`, "COPIED!");
+  } catch (e) {
+    await showAppAlert(`Aapka Referral Code hai: ${myReferralCode}`, "REFERRAL CODE");
   }
 }
 
@@ -44,14 +87,22 @@ async function updateProfile() {
     if (newUid !== uid) {
       currentUser.Name = newName;
       currentUser.UID = newUid;
-      currentUser.ManualName = true;
-      currentUser.AutoNameSynced = true;
 
       await fetch(`${FIREBASE_URL}/Users/${newUid}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(currentUser)
       });
+
+      // ReferralCode mapping ko bhi naye UID par update karein
+      if (myReferralCode) {
+        await fetch(`${FIREBASE_URL}/ReferralCodes/${myReferralCode}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(String(newUid))
+        });
+      }
+
       await fetch(`${FIREBASE_URL}/Users/${uid}.json`, { method: "DELETE" });
       localStorage.setItem("FF_WAR_UID", newUid);
       uid = newUid;
@@ -59,16 +110,10 @@ async function updateProfile() {
       await fetch(`${FIREBASE_URL}/Users/${uid}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          Name: newName,
-          UID: newUid,
-          ManualName: true,
-          AutoNameSynced: true
-        })
+        body: JSON.stringify({ Name: newName, UID: newUid })
       });
     }
 
-    // Lobby Cache mein bhi turant naya naam update karein
     localStorage.setItem("FF_WAR_NAME", newName);
 
     hideLoader();
@@ -78,7 +123,6 @@ async function updateProfile() {
     await showAppAlert("Profile update karne mein error aaya!", "ERROR");
   }
 }
-
 
 async function submitWithdraw() {
   const amount = Number(document.getElementById("withdrawAmount").value.trim());
@@ -186,7 +230,6 @@ async function submitDeposit() {
   }
 }
 
-// Transaction History Load & Show
 async function openHistoryModal() {
   const modal = document.getElementById("historyModal");
   const listEl = document.getElementById("historyList");
@@ -196,7 +239,6 @@ async function openHistoryModal() {
   try {
     let itemsHtml = "";
 
-    // 1. Deposits load karein (Realtime DB se)
     const depRes = await fetch(`${FIREBASE_URL}/Deposits.json`);
     const deps = await depRes.json();
     if (deps) {
@@ -215,7 +257,6 @@ async function openHistoryModal() {
       });
     }
 
-    // 2. Withdrawals load karein (Firestore se)
     const wdRes = await fetch(`${FIRESTORE_URL}/withdraw_requests`);
     const wdData = await wdRes.json();
     if (wdData && wdData.documents) {
@@ -243,10 +284,9 @@ async function openHistoryModal() {
 
     listEl.innerHTML = itemsHtml || `<div class="hist-empty">Abhi tak koi Deposit ya Withdraw transaction nahi hai.</div>`;
   } catch (e) {
-    listEl.innerHTML = `<div class="hist-empty">History load karne mein error aaya!</div>`;
-  }
+    listEl.innerHTML = <div class="hist-empty">History load karne mein error aaya!</div>;
 }
-
+}
 function closeHistoryModal() {
-  document.getElementById("historyModal").style.display = "none";
+document.getElementById("historyModal").style.display = "none";
 }

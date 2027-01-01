@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - My Rewards</title>
+  <link rel="stylesheet" href="ui_helper.css">
+  <link rel="stylesheet" href="rewards.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="back-btn" onclick="navigateTo('home.html', 'OPENING LOBBY...')">← LOBBY</button>
+    <div class="page-title">🎁 CLAIMED REWARDS</div>
+    <div style="width: 60px;"></div>
+  </div>
+
+  <!-- Total Claimed Summary Card -->
+  <div class="summary-card">
+    <span>TOTAL REWARDS CLAIMED</span>
+    <strong id="totalClaimedAmt">₹0</strong>
+    <small id="totalClaimedCount">0 Rewards Unlocked</small>
+  </div>
+
+  <!-- Rewards List -->
+  <div class="rewards-list" id="rewardsList">
+    <div class="loader">Loading your claimed rewards...</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="ui_helper.js"></script>
+  <script src="rewards.js"></script>
+</body>
+</html>

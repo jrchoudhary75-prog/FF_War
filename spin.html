@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FF War - Daily Spin</title>
+  <link rel="stylesheet" href="ui_helper.css">
+  <link rel="stylesheet" href="spin.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="back-btn" onclick="navigateTo('home.html', 'OPENING LOBBY...')">← LOBBY</button>
+    <div class="page-title">🎡 DAILY LUCKY SPIN</div>
+    <div class="wallet-pill" id="topWallet">₹0</div>
+  </div>
+
+  <div class="spin-container">
+    <div class="spin-header">
+      <h2>SPIN & WIN FREE COINS</h2>
+      <p>Jeete hue coins (1 Coin = ₹1) seedha aapke Game Wallet mein add honge!</p>
+    </div>
+
+    <!-- Spinning Wheel Canvas -->
+    <div class="wheel-wrapper">
+      <div class="wheel-pointer">▼</div>
+      <canvas id="wheelCanvas" width="310" height="310"></canvas>
+      <div class="wheel-center">FF</div>
+    </div>
+
+    <!-- Spin Action Card -->
+    <div class="spin-action-card">
+      <div class="spin-status" id="spinStatusText">Loading spin status...</div>
+      <button class="btn-spin" id="spinBtn" onclick="handleSpinClick()">LOADING...</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="ui_helper.js"></script>
+  <script src="spin.js"></script>
+</body>
+</html>

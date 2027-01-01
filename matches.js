@@ -5,7 +5,6 @@ let currentTab = "free";
 let currentFilter = null;
 let userData = {};
 let allMatches = {};
-let pendingFreeMatchId = null;
 
 function getTodayDateStr() {
   const d = new Date();
@@ -162,7 +161,7 @@ function renderMatches() {
     } else if (isJoined) {
       btnHtml = `<button class="btn-join joined" onclick="showRoomDetails('${matchId}')">ROOM ID / PASS</button>`;
     } else if (m.type === "free") {
-      btnHtml = `<button class="btn-join free" onclick="startFreeAd('${matchId}')">▶ WATCH AD & JOIN</button>`;
+      btnHtml = `<button class="btn-join free" onclick="startFreeAd('${matchId}')">▶ WATCH 5 ADS & JOIN</button>`;
     } else {
       btnHtml = `<button class="btn-join paid" onclick="joinPaidMatch('${matchId}')">JOIN ₹${m.entry}</button>`;
     }
@@ -171,7 +170,10 @@ function renderMatches() {
       <div class="match-card">
         <div class="card-header">
           <div class="match-title">${m.title}</div>
-          <div class="match-time">${m.time}</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button onclick="showMatchRules('${matchId}')" style="background:rgba(255,255,255,0.12); border:1px solid #ffd700; color:#ffd700; font-size:10.5px; font-weight:800; padding:4px 8px; border-radius:6px; cursor:pointer;">ℹ️ RULES</button>
+            <div class="match-time">${m.time}</div>
+          </div>
         </div>
         <div class="stats-grid">
           <div>
@@ -180,7 +182,7 @@ function renderMatches() {
           </div>
           <div>
             <div class="stat-label">ENTRY FEE</div>
-            <div class="stat-val">${m.entry === 0 ? "FREE (AD)" : "₹" + m.entry}</div>
+            <div class="stat-val">${m.entry === 0 ? "FREE (5 ADS)" : "₹" + m.entry}</div>
           </div>
           <div>
             <div class="stat-label">MODE</div>
@@ -197,40 +199,25 @@ function renderMatches() {
   });
 }
 
-function startFreeAd(matchId) {
-  pendingFreeMatchId = matchId;
-  const modal = document.getElementById("adModal");
-  const timerEl = document.getElementById("adTimer");
-  const btn = document.getElementById("claimAdBtn");
-
-  modal.style.display = "flex";
-  btn.disabled = true;
-  btn.innerText = "PLEASE WAIT...";
-
-  let sec = 5;
-  timerEl.innerText = sec + "s";
-
-  const interval = setInterval(() => {
-    sec--;
-    timerEl.innerText = sec + "s";
-    if (sec <= 0) {
-      clearInterval(interval);
-      timerEl.innerText = "AD COMPLETE!";
-      btn.disabled = false;
-      btn.innerText = "CONFIRM FREE ENTRY";
-    }
-  }, 1000);
+// Match Rules Popup (Bina Screenshot Mange)
+async function showMatchRules(matchId) {
+  const m = allMatches[matchId];
+  const customRules = m.rules || 
+    "1. Hacking, Config, ya Panel use karna sakht mana hai.\n" +
+    "2. Solo match mein Team-up karne par ID ban hogi.\n" +
+    "3. Room ID & Password match se 15 min pehle milega.\n" +
+    "4. Result seedha Admin Spectator & Live Stream se verify hoga (koi screenshot bhejne ki zaroorat nahi).";
+  await showAppAlert(customRules, `📜 ${m.title} RULES`);
 }
 
-async function completeFreeJoin() {
-  if (!pendingFreeMatchId) return;
-  document.getElementById("adModal").style.display = "none";
-  showLoader("JOINING MATCH...");
-
-  await registerPlayerInMatch(pendingFreeMatchId);
-  pendingFreeMatchId = null;
-  hideLoader();
-  await showAppAlert("Aapki Free Entry confirm ho gayi hai!", "JOINED SUCCESSFULLY");
+async function startFreeAd(matchId) {
+  const completed = await watchMultipleAds(5, "FREE MATCH ENTRY (5 ADS)");
+  if (completed) {
+    showLoader("CONFIRMING FREE ENTRY...");
+    await registerPlayerInMatch(matchId);
+    hideLoader();
+    await showAppAlert("5 Ads poori ho gayi hain aur aapki Free Entry confirm ho gayi hai!", "JOINED SUCCESSFULLY");
+  }
 }
 
 async function joinPaidMatch(matchId) {
@@ -260,6 +247,9 @@ async function joinPaidMatch(matchId) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ Deposited: newDep, Wallet: newDep })
   });
+
+  const totalBal = newDep + Number(userData.Winning || 0);
+  localStorage.setItem("FF_WAR_STATS", `LVL ${userData.Level || 1} • ₹${totalBal}`);
 
   await registerPlayerInMatch(matchId);
   hideLoader();

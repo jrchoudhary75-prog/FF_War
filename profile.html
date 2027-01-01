@@ -45,7 +45,19 @@
     <!-- TRANSACTION HISTORY BUTTON -->
     <button class="btn-history" onclick="openHistoryModal()">📜 TRANSACTION HISTORY (DEPOSIT & WITHDRAW)</button>
 
-    <!-- 3. WITHDRAW WINNINGS -->
+    <!-- 3. REFER & EARN CARD (Alag Unique Referral Code) -->
+    <div class="card" style="border-color: rgba(0, 212, 255, 0.5); text-align: center;">
+      <div class="card-title">🤝 REFER & EARN (₹5 BONUS)</div>
+      <p class="sub-text">Apne dost ko app share karein. Jab woh signup par aapka Referral Code dalega, toh dono ko ₹5 milenge!</p>
+      <div style="background: rgba(0,0,0,0.4); border: 1px dashed #00d4ff; padding: 10px; border-radius: 10px; margin-bottom: 10px;">
+        <span style="font-size: 11px; color: #aaa; display:block;">YOUR UNIQUE REFERRAL CODE</span>
+        <strong id="myRefCode" style="font-size: 19px; color: #00ff88; letter-spacing: 1.5px;">LOADING...</strong>
+      </div>
+      <div style="font-size: 12px; color: #ffd700; font-weight: 700; margin-bottom: 10px;" id="refStatsText">Total Referrals: 0 (Earned: ₹0)</div>
+      <button class="btn-save" style="background: linear-gradient(90deg, #0088cc, #00d4ff); color: #000;" onclick="copyReferralCode()">📋 COPY REFERRAL CODE</button>
+    </div>
+
+    <!-- 4. WITHDRAW WINNINGS -->
     <div class="card withdraw-card">
       <div class="card-title">💸 WITHDRAW WINNINGS</div>
       <p class="sub-text">Jeete hue paise nikalne ke liye amount dalein. Request verify hone par aapke UPI ya Redeem Code par bhej diya jayega.</p>
@@ -53,7 +65,7 @@
       <button class="btn-withdraw" id="withdrawBtn" onclick="submitWithdraw()">REQUEST WITHDRAW</button>
     </div>
 
-    <!-- 4. DEPOSIT VIA SCANNER -->
+    <!-- 5. DEPOSIT VIA SCANNER -->
     <div class="card deposit-card">
       <div class="card-title">📲 DEPOSIT MONEY</div>
       <p class="sub-text">Neeche diye gaye scanner par payment karein aur 12-digit UTR number submit karein.</p>

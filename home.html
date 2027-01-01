@@ -22,14 +22,19 @@
     </button>
     <button class="tap-zone btn-settings" onclick="openSettingsModal()"></button>
 
-    <!-- Status Tabs (Upcoming, Ongoing, Completed) -->
+    <!-- Floating Daily Spin Button -->
+    <button class="spin-float-btn" onclick="openPage('spin.html', 'OPENING DAILY SPIN...')">
+      🎡 DAILY SPIN
+    </button>
+
+    <!-- Status Tabs -->
     <button class="tap-zone btn-upcoming" onclick="openPage('matches.html?filter=upcoming', 'LOADING MATCHES...')"></button>
     <button class="tap-zone btn-ongoing" onclick="openPage('matches.html?filter=ongoing', 'LOADING MATCHES...')"></button>
     <button class="tap-zone btn-completed" onclick="openPage('matches.html?filter=completed', 'LOADING MATCHES...')"></button>
 
-    <!-- Main Highlight Cards: PAID MATCH & FREE MATCH -->
+    <!-- Main Highlight Cards -->
     <button class="tap-zone btn-paid" onclick="openPage('matches.html?type=paid', 'LOADING PAID MATCHES...')"></button>
-    <button class="tap-zone btn-free" onclick="openPage('matches.html?type=free', 'LOADING FREE MATCHES...')"></button>
+    <button class="tap-zone btn-free" onclick="openFreeMatchesWithAd()"></button>
 
     <!-- Watch Live Stream -->
     <button class="tap-zone btn-live" onclick="openLiveStream()"></button>
@@ -42,14 +47,15 @@
     <button class="tap-zone nav-home" onclick="openPage('home.html', 'REFRESHING...')"></button>
     <button class="tap-zone nav-trophy" onclick="openPage('matches.html?type=all', 'LOADING TOURNAMENTS...')"></button>
     <button class="tap-zone nav-video" onclick="openLiveStream()"></button>
-    <button class="tap-zone nav-wallet" onclick="openPage('profile.html', 'OPENING WALLET...')"></button>
+    <button class="tap-zone nav-wallet" onclick="openPage('rewards.html', 'LOADING REWARDS...')"></button>
     <button class="tap-zone nav-profile" onclick="openPage('profile.html', 'OPENING PROFILE...')"></button>
 
-    <!-- SETTINGS MODAL -->
+    <!-- SETTINGS MODAL (Full Screen + Customer Support + Logout) -->
     <div class="modal-overlay" id="settingsModal">
       <div class="modal-box">
         <h3>⚙️ SETTINGS</h3>
         <button class="modal-btn btn-fullscreen" onclick="toggleFullScreen()">🖥️ TOGGLE FULL SCREEN</button>
+        <button class="modal-btn" style="background: linear-gradient(90deg, #0088cc, #00bfff); color: #fff;" onclick="openCustomerSupport()">💬 CUSTOMER SUPPORT</button>
         <button class="modal-btn btn-logout" onclick="logoutUser()">🚪 LOGOUT ACCOUNT</button>
         <button class="modal-btn btn-close" onclick="closeSettingsModal()">CLOSE</button>
       </div>

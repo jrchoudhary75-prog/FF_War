@@ -46,6 +46,11 @@ function openPage(pageUrl, loaderText = "LOADING...") {
   navigateTo(pageUrl, loaderText);
 }
 
+async function openFreeMatchesWithAd() {
+  await watchMultipleAds(1, "UNLOCK FREE MATCHES");
+  navigateTo("matches.html?type=free", "LOADING FREE MATCHES...");
+}
+
 function openLiveStream() {
   navigateTo("live.html", "LOADING STREAM...");
 }
@@ -56,6 +61,15 @@ function openSettingsModal() {
 
 function closeSettingsModal() {
   document.getElementById("settingsModal").style.display = "none";
+}
+
+async function openCustomerSupport() {
+  closeSettingsModal();
+  if (typeof SUPPORT_URL !== "undefined" && SUPPORT_URL.startsWith("http")) {
+    navigateTo(SUPPORT_URL, "OPENING SUPPORT...");
+  } else {
+    await showAppAlert("Support link config.js mein set karein!", "CUSTOMER SUPPORT");
+  }
 }
 
 async function toggleFullScreen() {

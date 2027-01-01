@@ -57,13 +57,13 @@ body:fullscreen, html:fullscreen body {
   transform: scale(0.96);
 }
 
-/* Top-Left Profile Text */
+/* 1. Top-Left Profile Text (Level & ₹ ko points mein halka sa neeche khiskaya hai) */
 .profile-info {
   position: absolute;
-  top: 1.4%;
+  top: 1.55%;
   left: 17.2%;
   width: 42%;
-  height: 6.2%;
+  height: 6.4%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -87,11 +87,11 @@ body:fullscreen, html:fullscreen body {
   color: #ffd700;
   font-size: 11px;
   font-weight: 700;
-  margin-top: 2px;
+  margin-top: 4.5px; /* Name ke neeche bilkul halka sa neeche shift */
   text-shadow: 0 0 6px rgba(255, 215, 0, 0.7);
 }
 
-/* Top-Right Mail & Settings */
+/* 2. Top-Right Mail & Settings */
 .btn-mail {
   top: 1.4%;
   right: 16.5%;
@@ -119,23 +119,23 @@ body:fullscreen, html:fullscreen body {
   height: 5.8%;
 }
 
-/* Match Status Row */
+/* 3. Match Status Row */
 .btn-upcoming  { top: 47.2%; left: 3.2%;  width: 30%; height: 9.2%; }
 .btn-ongoing   { top: 47.2%; left: 35%;   width: 30%; height: 9.2%; }
 .btn-completed { top: 47.2%; right: 3.2%; width: 30%; height: 9.2%; }
 
-/* Paid & Free Match Cards */
+/* 4. Paid & Free Match Cards */
 .btn-paid { top: 58.2%; left: 3.2%;  width: 45.5%; height: 13.8%; }
 .btn-free { top: 58.2%; right: 3.2%; width: 45.5%; height: 13.8%; }
 
-/* Live Stream */
+/* 5. Live Stream */
 .btn-live { top: 73.5%; left: 3.2%; width: 93.6%; height: 6.2%; }
 
-/* Tournaments & Leaderboard */
+/* 6. Tournaments & Leaderboard */
 .btn-tournaments { top: 81.2%; left: 3.2%;  width: 45.5%; height: 7.8%; }
 .btn-leaderboard { top: 81.2%; right: 3.2%; width: 45.5%; height: 7.8%; }
 
-/* Bottom Navigation */
+/* 7. Bottom Navigation */
 .nav-home    { bottom: 1.2%; left: 2%;    width: 18.5%; height: 6.5%; }
 .nav-trophy  { bottom: 1.2%; left: 21.2%; width: 18.5%; height: 6.5%; }
 .nav-video   { bottom: 1.2%; left: 40.8%; width: 18.5%; height: 6.5%; }
@@ -197,4 +197,27 @@ body:fullscreen, html:fullscreen body {
 .btn-close {
   background: rgba(255, 255, 255, 0.12);
   color: #ccc;
+}
+/* Floating Daily Spin Button on Lobby */
+.spin-float-btn {
+  position: absolute;
+  top: 10%;
+  left: 3.5%;
+  background: linear-gradient(90deg, #ff6a00, #ffb700);
+  color: #000;
+  border: 1.5px solid #fff;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 15px rgba(255, 183, 0, 0.8);
+  cursor: pointer;
+  z-index: 20;
+  animation: pulseSpin 1.6s infinite;
+}
+
+@keyframes pulseSpin {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
